@@ -18,7 +18,7 @@
         @routes
         
         <script src="{{ env('ALT_SCRIPT_URL') }}" defer></script>
-        <script>window.baseUrl = "{{ env('APP_URL', url('/')) }}";</script>
+        <script>window.baseUrl = "{{ url('/') }}";</script>
         <script>window.parafpw = "{{ env('PARAF_PASS') }}";</script>
         <script>window.jabatanId = {{ auth()->check() ? auth()->user()->jabatan_id : 0 }};</script>
     </head>

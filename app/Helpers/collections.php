@@ -72,7 +72,7 @@ if (! function_exists('format_money')) {
 }
 
 if (! function_exists('get_file_url')) {
-    function get_file_url($disk_name = 'public', $file_name) {
+    function get_file_url($disk_name, $file_name) {
         if ($file_name) {
             return Storage::disk($disk_name)->url($file_name);
         }

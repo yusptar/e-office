@@ -20,8 +20,6 @@ class Banner extends Model
      */
     protected static function booted()
     {
-        parent::boot();
-
         static::creating(function ($model) {
             $model->created_by = \Auth::user()->nama_lengkap ?? 'System';
             $model->updated_by = \Auth::user()->nama_lengkap ?? 'System';
