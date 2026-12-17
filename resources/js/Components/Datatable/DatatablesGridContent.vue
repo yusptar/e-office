@@ -1,11 +1,11 @@
 <template>
-  <div v-if="visible" class="flex flex-col space-y-2">
+  <div v-if="visible" class="grid items-start gap-3 grid-cols-3">
     <slot :name="'grid.content.header.' + uniqid" :label="label">
-      <span class="text-medium font-bold">
+      <span class="text-gray-600 col-span-1">
         {{ label }}
       </span>
     </slot>
-    <span :class="cellClass" :style="styles">
+    <span :class="gridClass" :style="styles">
       <slot :name="'grid.content.body.' + uniqid" :row="row" :value="fieldValue(row)">
         {{ fieldValue(row) }}
       </slot>
@@ -42,6 +42,10 @@ export default {
     cellClass() {
       let newClass = this.initClass(this.classes);
       return newClass;
+    },
+    gridClass() {
+      // Di kartu (ponsel) isi selalu rata kiri tanpa jarak sel tabel
+      return 'col-span-2 font-medium text-gray-900 break-words';
     }
   },
   methods: {
@@ -64,4 +68,4 @@ export default {
     }
   }
 }
-</script>
+</script>

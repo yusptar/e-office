@@ -1,65 +1,38 @@
 <template>
-  <div class="flex">
-    <!-- BEGIN: Content -->
-    <div class="rounded-30px px-4 max-w-4xl shadow-md my-6 mx-auto py-0 md:px-6 min-w-0 pb-10 bg-white">
-      <!-- BEGIN: Top Bar -->
-      <div class="flex items-center relative border-b border-dark-3" style="height: 67px;">
-        <!-- <slot name=#breadcrumbs>
-          <Breadcrumb :breadcrumbs="breadcrumbs" />
-        </slot> -->
-        <!-- END: Breadcrumb -->
-      </div>
-      <!-- END: Top Bar -->
+  <div class="min-h-screen px-4 py-8 bg-gray-50 md:py-14">
+    <main class="max-w-2xl mx-auto overflow-hidden surface">
+      <img :src="baseUrl + '/img/logorst-panjang.png'" alt="Logo Kodam V/Brawijaya, Kesdam, BLU, dan RS Tk. II dr. Soepraoen" class="w-full max-w-md px-6 pt-8 mx-auto h-auto">
 
-      <!-- BEGIN: Keterangan Tanda Tangan Elektronik -->
-      <img :src="baseUrl + '/img/logorst-panjang.png'" alt="" class="mx-auto max-w-full h-auto">
-      <h5 class="text-center font-bold mt-4 mb-2">KETERANGAN TANDA TANGAN ELEKTRONIK PERSURATAN</h5>
+      <div class="px-6 pt-6 pb-8 text-center md:px-12">
+        <h1 class="page-heading">Keterangan tanda tangan elektronik</h1>
+        <p class="mt-2 text-gray-600">Surat berikut tercatat di E-Office RS Tk. II dr. Soepraoen.</p>
+      </div>
 
-      <div class="hash">
-        <p><strong>Data Surat</strong></p>
-      </div>
-      <hr>
-      <table class="w-full border-collapse border border-gray-300 mt-2">
-        <thead>
-          <tr class="bg-gray-200">
-            <th class="border border-gray-300 px-3 py-2 w-1/3">No Surat</th>
-            <th class="border border-gray-300 px-3 py-2 w-1/3">Perihal</th>
-            <th class="border border-gray-300 px-3 py-2 w-1/3">Catatan Tambahan</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="border border-gray-300 px-3 py-2">{{ sertf.no_surat }}</td>
-            <td class="border border-gray-300 px-3 py-2">{{ sertf.perihal_surat }}</td>
-            <td class="border border-gray-300 px-3 py-2">{{ sertf.catatan_ka }}</td>
-          </tr>
-        </tbody>
-      </table>
-      <br>
-      <div class="hash text-center">
-        <p><strong>Surat ini telah ditandatangani oleh:</strong></p>
-      </div>
-      <br> 
-      <table class="w-full mt-2 flex justify-center">
-        <tbody>
-          <tr>
-            <td class="px-3 py-2">   
-              Kepala Rumah Sakit Tk.II dr.Soepraoen
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <hr class="my-4">
-      <div class="timestamp text-center">
-        <p>
-          Ditandatangani pada tanggal : 
-          <span v-if="sertf.updated_at === '0000-00-00 00:00:00'">(Masih Dalam Proses Penandatanganan)</span>
-          <span v-else>{{ formatDate(sertf.updated_at) }}</span>
+      <dl class="px-6 border-t border-gray-200 divide-y divide-gray-200 md:px-12">
+        <div class="py-4 md:flex">
+          <dt class="flex-none w-44 text-gray-600">Nomor surat</dt>
+          <dd class="font-semibold text-gray-900 break-words">{{ sertf.no_surat }}</dd>
+        </div>
+        <div class="py-4 md:flex">
+          <dt class="flex-none w-44 text-gray-600">Perihal</dt>
+          <dd class="font-semibold text-gray-900 break-words">{{ sertf.perihal_surat }}</dd>
+        </div>
+        <div class="py-4 md:flex">
+          <dt class="flex-none w-44 text-gray-600">Catatan tambahan</dt>
+          <dd class="font-semibold text-gray-900 break-words">{{ sertf.catatan_ka || '-' }}</dd>
+        </div>
+      </dl>
+
+      <div class="px-6 py-8 text-center bg-green-50 border-t border-green-200 md:px-12">
+        <p class="text-gray-700">Surat ini telah ditandatangani oleh</p>
+        <p class="mt-1 text-lg font-bold text-gray-900">Kepala Rumah Sakit Tk. II dr. Soepraoen</p>
+        <p class="mt-4 text-gray-700">
+          Tanggal tanda tangan:
+          <span v-if="sertf.updated_at === '0000-00-00 00:00:00'" class="font-semibold">masih dalam proses penandatanganan</span>
+          <span v-else class="font-semibold">{{ formatDate(sertf.updated_at) }}</span>
         </p>
       </div>
-
-      <!-- END: Keterangan Tanda Tangan Elektronik -->
-    </div>
+    </main>
   </div>
 </template>
 

@@ -7,7 +7,7 @@
     </template>
     
     <template #page-title>
-      <h2 class="text-dark-7 text-lg font-medium mr-auto pb-5">Edit Banner</h2>
+      <h2 class="page-heading">Edit Banner</h2>
     </template>
 
     <banner-form
@@ -43,4 +43,4 @@
       }
     }
   }
-</script>
+</script>

@@ -124,7 +124,11 @@ class PengajuanController extends Controller
 
         DB::beginTransaction();
         try {
-            $pengajuan->fill($request->except(['file_surat']));
+            $pengajuan->fill($request->except([
+                'file_surat',
+                // Hanya boleh berubah lewat proses tanggapi/disposisi
+                'paraf', 'status', 'catatan_ka', 'rencana_aksi',
+            ]));
             if ($request->hasFile('file_surat')) {
                 if ($pengajuan->file_surat) {
                     Storage::disk('public')->delete($pengajuan->file_surat);

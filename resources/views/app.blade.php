@@ -7,9 +7,16 @@
         <link rel="icon" type="image/x-icon" href="{{ asset('img/logorst.png') }}">
         <title inertia>E-Office</title>
         <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+        <link rel="preload" href="{{ asset('fonts/plus-jakarta-sans.woff2') }}" as="font" type="font/woff2" crossorigin>
+        <style>
+            @font-face {
+                font-family: 'Plus Jakarta Sans';
+                font-style: normal;
+                font-weight: 200 800;
+                font-display: swap;
+                src: url({{ asset('fonts/plus-jakarta-sans.woff2') }}) format('woff2');
+            }
+        </style>
 
         <!-- Styles -->
         <link rel="stylesheet" href="{{ env('ALT_CSS_URL') }}">
@@ -19,10 +26,9 @@
         
         <script src="{{ env('ALT_SCRIPT_URL') }}" defer></script>
         <script>window.baseUrl = "{{ url('/') }}";</script>
-        <script>window.parafpw = "{{ env('PARAF_PASS') }}";</script>
         <script>window.jabatanId = {{ auth()->check() ? auth()->user()->jabatan_id : 0 }};</script>
     </head>
-    <body class="font-sans antialiased overflow-x-hidden font-roboto text-sm bg-no-repeat bg-fixed">
+    <body class="font-sans antialiased text-sm text-gray-800 bg-gray-50">
         @inertia
         @env ('local')
             {{-- <script src="http://localhost:3000/browser-sync/browser-sync-client.js"></script> --}}

@@ -7,7 +7,7 @@
     </template>
     
     <template #page-title>
-      <h2 class="text-dark-7 text-lg font-medium mr-auto">Detail Log Activity {{ nama_user }}</h2>
+      <h2 class="page-heading">Detail Log Activity {{ nama_user }}</h2>
     </template>
 
     <log-activity-form
@@ -45,4 +45,4 @@
       }
     }
   }
-</script>
+</script>

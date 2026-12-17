@@ -1,54 +1,52 @@
 <template>
 	<form>
-		<div class="flex flex-col space-y-4">
-			<table class="table-fixed border-collapse border border-gray-200 shadow mt-4">
+		<div class="flex flex-col space-y-5">
+			<table class="data-table">
 			  <thead>
-				<tr class="bg-gray-50">
-				  <th class="p-4">User Name</th>
-				  <th class="p-4">Group User</th>
-				  <th class="p-4">Activity</th>
-				  <th class="p-4">Date</th>
+				<tr>
+				  <th class="px-3 py-3 text-left">User Name</th>
+				  <th class="px-3 py-3 text-left">Group User</th>
+				  <th class="px-3 py-3 text-left">Activity</th>
+				  <th class="px-3 py-3 text-left">Date</th>
 				</tr>
 			  </thead>
-			  <tbody class="bg-white">
+			  <tbody>
 				<tr class="whitespace-nowrap">
-				  <td class="p-4" align="center">{{ form.nama_user }}</td>
-				  <td class="p-4" align="center">{{ form.nama_jabatan }}</td>
-				  <td class="p-4" align="center">{{ form.aktivitas }}</td>
-				  <td class="p-4" align="center">{{ form.tanggal }}</td>
+				  <td class="px-3 py-3 text-left">{{ form.nama_user }}</td>
+				  <td class="px-3 py-3 text-left">{{ form.nama_jabatan }}</td>
+				  <td class="px-3 py-3 text-left">{{ form.aktivitas }}</td>
+				  <td class="px-3 py-3 text-left">{{ form.tanggal }}</td>
 				</tr>
 			  </tbody>
 			</table>
 
 			<div v-if="form.detail.length > 0 || Object.keys(form.detail).length > 0" class="pt-8">
-				<span class="text-lg font-medium">Detail Data</span>
-				<table class="table-auto border-collapse border border-gray-400 mt-4 w-full">
+				<span class="text-lg font-bold text-gray-900">Detail Data</span>
+				<table class="mt-3 data-table border-t border-b border-gray-200">
 				  <tbody>
 					<tr v-for="(element, index) in form.detail">
-					  <td class="border border-gray-300 p-4" align="left" width="30%" v-if="showNotId(index) && element" style="text-transform: capitalize;">{{ changeFormatKey(index) }}</td>
-					  <td class="border border-gray-300 p-4" align="center" width="10%" v-if="showNotId(index) && element">:</td>
-					  <td class="border border-gray-300 p-4" align="center" width="60%" v-if="showNotId(index) && element">{{ element }}</td>
+					  <td class="py-3 pr-4 text-gray-600" align="left" width="30%" v-if="showNotId(index) && element" style="text-transform: capitalize;">{{ changeFormatKey(index) }}</td>
+					  <td class="py-3 font-medium text-gray-900" align="left" v-if="showNotId(index) && element">{{ element }}</td>
 					</tr>
 				  </tbody>
 				</table>
 			</div>
 
 			<div v-if="form.changes.length > 0 || Object.keys(form.changes).length > 0" class="pt-8">
-				<span class="text-lg font-medium">Perubahan Data</span>
-				<table class="table-auto border-collapse border border-gray-400 mt-4 w-full">
+				<span class="text-lg font-bold text-gray-900">Perubahan Data</span>
+				<table class="mt-3 data-table border-t border-b border-gray-200">
 				  <tbody>
 					<tr v-for="(element, index) in form.changes">
-					  <td class="border border-gray-300 p-4" align="left" width="30%" v-if="showNotId(index) && element" style="text-transform: capitalize;">{{ changeFormatKey(index) }}</td>
-					  <td class="border border-gray-300 p-4" align="center" width="10%" v-if="showNotId(index) && element">:</td>
-					  <td class="border border-gray-300 p-4" align="center" width="60%" v-if="showNotId(index) && element">{{ element }}</td>
+					  <td class="py-3 pr-4 text-gray-600" align="left" width="30%" v-if="showNotId(index) && element" style="text-transform: capitalize;">{{ changeFormatKey(index) }}</td>
+					  <td class="py-3 font-medium text-gray-900" align="left" v-if="showNotId(index) && element">{{ element }}</td>
 					</tr>
 				  </tbody>
 				</table>
 			</div>
 
-			<div class="flex flex-row justify-end space-x-4 pt-5">
-				<a :href="route('admin.log-activity.index')" class="py-3 px-6 text-center shadow-md rounded-md font-semibold text-white bg-gray-400 focus:outline-none focus:ring-4 focus:ring-gray-300 disabled:cursor-not-allowed">
-					Back
+			<div class="flex flex-row justify-end gap-3 pt-2 pt-5">
+				<a :href="route('admin.log-activity.index')" class="btn-ui btn-ghost">
+					Kembali
 				</a>
 			</div>
 		</div>
@@ -115,4 +113,4 @@
 		  }
 		}
   }
-</script>
+</script>

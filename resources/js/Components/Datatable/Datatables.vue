@@ -12,11 +12,11 @@
     </div>
 
     <div class="flex-1">
-      <div :class="{ 'flex justify-between content-center items-center': true, 'flex-row': !reverseHead, 'flex-row-reverse': reverseHead }">
-        <div class="justify-self-start flex flex-col md:flex-row content-center md:items-center space-x-0 md:space-x-4 space-y-2 md:space-y-0">
+      <div :class="{ 'flex justify-between content-center items-center gap-3': true, 'flex-row': !reverseHead, 'flex-row-reverse': reverseHead }">
+        <div class="justify-self-start flex flex-1 flex-col md:flex-row content-center md:items-center space-x-0 md:space-x-4 space-y-2 md:space-y-0">
           <slot name="before.search" />
-          <div v-if="!disableSearch" class="relative">
-              <input type="text" :class="setupSearchClass" :style="searchStyle" v-model="search" :placeholder="searchLabel" @input="searchData()" :disabled="isLoading">
+          <div v-if="!disableSearch" class="relative w-full md:w-80">
+              <input type="text" :class="setupSearchClass" :style="searchStyle" v-model="search" :placeholder="searchLabel" @input="searchData()" :aria-label="searchLabel" :disabled="isLoading">
               <slot name="icon.search">
                 <svg class="w-4 h-4 absolute left-2.5 top-3.5 pointer-events-none" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -28,7 +28,7 @@
 
         <div class="justify-self-end flex flex-row content-center items-center space-x-2 md:space-x-4">
           <slot name="before.reload-button" />
-          <button v-if="!disableReloadButton" type="button" :class="initClass(reloadButtonClass)" :style="reloadButtonStyle" @click.prevent="getData()" :disabled="isLoading">
+          <button v-if="!disableReloadButton" type="button" :class="initClass(reloadButtonClass)" :style="reloadButtonStyle" @click.prevent="getData()" aria-label="Muat ulang" title="Muat ulang" :disabled="isLoading">
             <slot name="label.reload-button">
               <span>{{ reloadButtonLabel }}</span>
             </slot>
@@ -42,7 +42,7 @@
       <slot name="before.data-table" />
     </div>
 
-    <div :class="{ 'flex-1 relative': true, 'hidden': grid === 'always', 'hidden md:block': grid === 'responsive', 'block': grid === 'never' }">
+    <div :class="{ 'flex-1 relative overflow-x-auto': true, 'hidden': grid === 'always', 'hidden lg:block': grid === 'responsive', 'block': grid === 'never' }">
       <table :class="initClass(tableClass)" :style="tableStyle">
         <thead :class="initClass(theadClass)" :style="theadStyle">
           <tr>
@@ -142,8 +142,8 @@
       </div>
     </div>
 
-    <div :class="{ 'flex-1 relative': true, 'block': grid === 'always', 'block md:hidden': grid === 'responsive', 'hidden': grid === 'never' }">
-      <div v-if="!isLoading && items.length > 0" :class="'grid gap-4 grid-cols-1 md:grid-cols-' + gridRowCount">
+    <div :class="{ 'flex-1 relative': true, 'block': grid === 'always', 'block lg:hidden': grid === 'responsive', 'hidden': grid === 'never' }">
+      <div v-if="!isLoading && items.length > 0" class="grid gap-4 grid-cols-1 md:grid-cols-2">
         <div v-for="(item, idx) in items" :key="'grid-container-' + idx" :class="initClass(gridContainerClass)" :style="gridContainerStyle">
           <slot name="grid.prepend" :item="item" />
           <div v-if="withSelect" class="flex flex-col space-y-2">
@@ -170,19 +170,22 @@
               <slot :name="'grid.content.header.' + cell.uniqid" v-bind="slotData" />
             </template>
             <template v-slot:[scopedGridBodyName(cell.uniqid)]="slotData">
-              <slot :name="'grid.content.body.' + cell.uniqid" v-bind="slotData" />
+              <slot :name="'grid.content.body.' + cell.uniqid" v-bind="slotData">
+                <!-- Tanpa tampilan khusus kartu, pakai isi sel tabel (status, file, dst.) -->
+                <slot :name="'table.cell.content.' + cell.uniqid" v-bind="slotData" />
+              </slot>
             </template>
           </datatables-grid-content>
           <slot name="grid.append" :item="item" />
         </div>
       </div>
-      <div v-else-if="!isLoading && items.length === 0" :class="'grid gap-4 grid-cols-1 md:grid-cols-' + gridRowCount">
-        <div v-if="search.length === 0" :class="'text-center col-span-' + gridRowCount">
+      <div v-else-if="!isLoading && items.length === 0" class="grid gap-4 grid-cols-1 md:grid-cols-2">
+        <div v-if="search.length === 0" class="text-center md:col-span-2">
           <slot name="label.no-record">
             <span>{{ noDataLabel }}</span>
           </slot>
         </div>
-        <div v-else :class="'text-center col-span-' + gridRowCount">
+        <div v-else class="text-center md:col-span-2">
           <slot name="label.no-result">
             <span>{{ noResultLabel }}</span>
           </slot>
@@ -192,7 +195,7 @@
         <div v-if="loaderType === 'dual' || loaderType === 'bar'" class="w-full overflow-hidden">
           <div :class="setupLoadingBarClass" :style="loadingBarStyle"></div>
         </div>
-        <div v-if="!disableSkeletonLoader" :class="'grid gap-4 grid-cols-1 md:grid-cols-' + gridRowCount">
+        <div v-if="!disableSkeletonLoader" class="grid gap-4 grid-cols-1 md:grid-cols-2">
           <div v-for="n in gridRowCount" :key="'grid-loader-' + n">
             <slot name="grid.skeleton.container">
               <div class="shadow-lg p-4 border border-gray-400">
@@ -231,7 +234,7 @@
         <div class="flex flex-col md:flex-row content-center items-center space-x-0 md:space-x-4 space-y-2 md:space-y-0">
           <slot name="before.pagination-label" />
           <slot v-if="!disablePaginationLabel" name="label.pagination" :from="from" :to="to" :total="total">
-            <span class="whitespace-nowrap font-medium">Showing {{ from }}-{{ to }} from total {{ total }} records.</span>
+            <span class="whitespace-nowrap text-gray-600">{{ total > 0 ? `Menampilkan ${from}–${to} dari ${total} data` : '' }}</span>
           </slot>
           <slot name="after.pagination-label" />
         </div>
@@ -250,41 +253,41 @@
             </div>
             <div class="flex-1 md:flex-initial flex flex-row space-x-2 content-center items-center">
               <div v-if="!disableFirstPageButton" class="flex-initial">
-                <button type="button" :class="initClass(firstPageButtonClass)" :style="firstPageButtonStyle" @click.prevent="gotoNav(first_page_url)" :disabled="first_page_url === null || isLoading">
+                <button type="button" :class="initClass(firstPageButtonClass)" :style="firstPageButtonStyle" @click.prevent="gotoNav(first_page_url)" aria-label="Halaman pertama" title="Halaman pertama" :disabled="first_page_url === null || isLoading">
                   <slot name="icon.navigation.first-page-button">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="stroke-current stroke-2" viewBox="0 0 16 16">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"  viewBox="0 0 16 16">
                       <path fill-rule="evenodd" d="M11.854 3.646a.5.5 0 0 1 0 .708L8.207 8l3.647 3.646a.5.5 0 0 1-.708.708l-4-4a.5.5 0 0 1 0-.708l4-4a.5.5 0 0 1 .708 0zM4.5 1a.5.5 0 0 0-.5.5v13a.5.5 0 0 0 1 0v-13a.5.5 0 0 0-.5-.5z"/>
                     </svg>
                   </slot>
                 </button>
               </div>
               <div v-if="!disablePreviousPageButton" class="flex-initial">
-                <button type="button" :class="initClass(previousPageButtonClass)" :style="previousPageButtonStyle" @click.prevent="gotoNav(prev_page_url)" :disabled="prev_page_url === null || isLoading">
+                <button type="button" :class="initClass(previousPageButtonClass)" :style="previousPageButtonStyle" @click.prevent="gotoNav(prev_page_url)" aria-label="Halaman sebelumnya" title="Halaman sebelumnya" :disabled="prev_page_url === null || isLoading">
                   <slot name="icon.navigation.previous-page-button">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="stroke-current stroke-2" viewBox="0 0 16 16">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"  viewBox="0 0 16 16">
                       <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/>
                     </svg>
                   </slot>
                 </button>
               </div>
               <div v-if="!disableGotoPage" class="flex-initial">
-                <select :class="initClass(gotoPageClass)" :style="gotoPageStyle" v-model="page" @change="gotoPage()" :disabled="isLoading">
+                <select :class="initClass(gotoPageClass)" :style="gotoPageStyle" v-model="page" @change="gotoPage()" aria-label="Pilih halaman" :disabled="isLoading">
                   <option v-for="option in last_page" :key="'goto-option-' + option" :value="option">{{ option }}</option>
                 </select>
               </div>
               <div v-if="!disableNextPageButton" class="flex-initial">
-                <button type="button" :class="initClass(nextPageButtonClass)" :style="nextPageButtonStyle" @click.prevent="gotoNav(next_page_url)" :disabled="next_page_url === null || isLoading">
+                <button type="button" :class="initClass(nextPageButtonClass)" :style="nextPageButtonStyle" @click.prevent="gotoNav(next_page_url)" aria-label="Halaman berikutnya" title="Halaman berikutnya" :disabled="next_page_url === null || isLoading">
                   <slot name="icon.navigation.next-page-button">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="stroke-current stroke-2" viewBox="0 0 16 16">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"  viewBox="0 0 16 16">
                       <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z"/>
                     </svg>
                   </slot>
                 </button>
               </div>
               <div v-if="!disableLastPageButton" class="flex-initial">
-                <button type="button" :class="initClass(lastPageButtonClass)" :style="lastPageButtonStyle" @click.prevent="gotoNav(last_page_url)" :disabled="last_page_url === null || isLoading">
+                <button type="button" :class="initClass(lastPageButtonClass)" :style="lastPageButtonStyle" @click.prevent="gotoNav(last_page_url)" aria-label="Halaman terakhir" title="Halaman terakhir" :disabled="last_page_url === null || isLoading">
                   <slot name="icon.navigation.last-page-button">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="stroke-current stroke-2" viewBox="0 0 16 16">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"  viewBox="0 0 16 16">
                       <path fill-rule="evenodd" d="M4.146 3.646a.5.5 0 0 0 0 .708L7.793 8l-3.647 3.646a.5.5 0 0 0 .708.708l4-4a.5.5 0 0 0 0-.708l-4-4a.5.5 0 0 0-.708 0zM11.5 1a.5.5 0 0 1 .5.5v13a.5.5 0 0 1-1 0v-13a.5.5 0 0 1 .5-.5z"/>
                     </svg>
                   </slot>
@@ -362,7 +365,7 @@ export default {
     hoverClass: {
       type: [Array, String, Object],
       default: () => [
-        "group-hover:bg-gray-200"
+        "group-hover:bg-blue-50"
       ]
     },
     disableLoader: { type: Boolean, default: () => false },
@@ -379,8 +382,8 @@ export default {
     },
     loadingBarStyle: [Array, String, Object],
     disableSkeletonLoader: { type: Boolean, default: () => false },
-    noDataLabel: { type: String, default: () => 'No records found.' },
-    noResultLabel: { type: String, default: () => 'No records matching your criteria.' },
+    noDataLabel: { type: String, default: () => 'Tidak ada data untuk ditampilkan.' },
+    noResultLabel: { type: String, default: () => 'Tidak ada data yang sesuai dengan kriteria pencarian.' },
     checked: Array,
     withSelect: { type: Boolean, default: () => false },
     selectedKey: { type: String, default: () => 'isSelected' },
@@ -402,10 +405,11 @@ export default {
     gridContainerClass: {
       type: [Array, String, Object],
       default: () => [
-        "shadow-lg",
         "p-4",
+        "space-y-3",
         "border",
-        "border-gray-400",
+        "border-gray-200",
+        "rounded-xl",
       ]
     },
     gridContainerStyle: [Array, String, Object],
@@ -458,44 +462,16 @@ export default {
     gotoPageClass: {
       type: [Array, String, Object],
       default: () => [
-        "appearance-none",
-        "border",
-        "border-transparent",
-        "w-full",
-        "pr-8",
-        "bg-white",
-        "text-black",
-        "placeholder-gray-400",
-        "shadow-md",
-        "rounded-lg",
-        "text-base",
-        "focus:outline-none",
-        "focus:ring-2",
-        "focus:ring-blue-600",
-        "focus:border-transparent",
+        "field",
       ]
     },
     gotoPageStyle: [Array, String, Object],
-    rowsPerPageLabel: { type: String, default: () => 'Rows per page:' },
+    rowsPerPageLabel: { type: String, default: () => 'Baris per halaman:' },
     rowsPerPage: { type: [String, Number], default: () => 10 },
     rowsPerPageClass: {
       type: [Array, String, Object],
       default: () => [
-        "appearance-none",
-        "border",
-        "border-transparent",
-        "w-full",
-        "pr-8",
-        "bg-white",
-        "text-black",
-        "placeholder-gray-400",
-        "shadow-md",
-        "rounded-lg",
-        "text-base",
-        "focus:outline-none",
-        "focus:ring-2",
-        "focus:ring-blue-600",
-        "focus:border-transparent",
+        "field",
       ]
     },
     rowsPerPageStyle: [Array, String, Object],
@@ -504,17 +480,9 @@ export default {
     firstPageButtonClass: {
       type: [Array, String, Object],
       default: () =>  [
-        "focus:outline-none",
-        "w-full",
-        "p-3",
-        "rounded-md",
-        "shadow-md",
-        "font-semibold",
-        "text-white",
-        "bg-blue-600",
-        "focus:ring-4",
-        "focus:ring-blue-300",
-        "disabled:cursor-not-allowed",
+        "btn-ui",
+        "btn-ghost",
+        "btn-icon",
       ]
     },
     firstPageButtonStyle: [Array, String, Object],
@@ -522,17 +490,9 @@ export default {
     lastPageButtonClass: {
       type: [Array, String, Object],
       default: () =>  [
-        "focus:outline-none",
-        "w-full",
-        "p-3",
-        "rounded-md",
-        "shadow-md",
-        "font-semibold",
-        "text-white",
-        "bg-blue-600",
-        "focus:ring-4",
-        "focus:ring-blue-300",
-        "disabled:cursor-not-allowed",
+        "btn-ui",
+        "btn-ghost",
+        "btn-icon",
       ]
     },
     lastPageButtonStyle: [Array, String, Object],
@@ -540,17 +500,9 @@ export default {
     previousPageButtonClass: {
       type: [Array, String, Object],
       default: () =>  [
-        "focus:outline-none",
-        "w-full",
-        "p-3",
-        "rounded-md",
-        "shadow-md",
-        "font-semibold",
-        "text-white",
-        "bg-blue-600",
-        "focus:ring-4",
-        "focus:ring-blue-300",
-        "disabled:cursor-not-allowed",
+        "btn-ui",
+        "btn-ghost",
+        "btn-icon",
       ]
     },
     previousPageButtonStyle: [Array, String, Object],
@@ -558,17 +510,9 @@ export default {
     nextPageButtonClass: {
       type: [Array, String, Object],
       default: () =>  [
-        "focus:outline-none",
-        "w-full",
-        "p-3",
-        "rounded-md",
-        "shadow-md",
-        "font-semibold",
-        "text-white",
-        "bg-blue-600",
-        "focus:ring-4",
-        "focus:ring-blue-300",
-        "disabled:cursor-not-allowed",
+        "btn-ui",
+        "btn-ghost",
+        "btn-icon",
       ]
     },
     nextPageButtonStyle: [Array, String, Object],
@@ -608,7 +552,7 @@ export default {
     },
     setupSearchClass() {
       let newClass = this.initClass(this.searchClass);
-      newClass['py-2 pl-8 pr-4 w-3/4 md:w-full'] = true;
+      newClass['pl-9 pr-4'] = true;
       return newClass;
     },
     setupLoadingBarClass() {
@@ -833,4 +777,4 @@ export default {
     }
   }
 }
-</script>
+</script>

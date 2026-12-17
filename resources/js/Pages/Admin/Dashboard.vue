@@ -1,115 +1,71 @@
 <template>
   <Head title="Dashboard" />
 
-  <admin-layout>
+  <admin-layout plain>
     <template #breadcrumbs>
       <Breadcrumb :breadcrumbs="breadcrumbs" />
     </template>
-    <div class="pt-5">
-      <span class="text-black font-bold text-lg">Dashboard Manajemen Surat</span>
-    
 
-      <div class="flex flex-col pt-5 md:flex-row space-y-4 md:space-y-0 md:space-x-8">
-        <div class="flex-1 flex flex-col space-y-2 box-content h-16 w-auto p-4 border-2 rounded-md">      
-          <strong class="text-black font-bold text-base">Surat Masuk</strong>
-          <div class="flex flex-row">
-            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="25" viewBox="0 0 20 20">
-              <mask id="lineMdEmailArrowDownTwotone0">
-                <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
-                  <path stroke-dasharray="64" stroke-dashoffset="64" d="M4 5h16c0.55 0 1 0.45 1 1v12c0 0.55 -0.45 1 -1 1h-16c-0.55 0 -1 -0.45 -1 -1v-12c0 -0.55 0.45 -1 1 -1Z">
-                    <animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="64;0"/>
-                  </path>
-                  <path stroke-dasharray="24" stroke-dashoffset="24" d="M3 6.5l9 5.5l9 -5.5">
-                    <animate fill="freeze" attributeName="stroke-dashoffset" begin="0.6s" dur="0.2s" values="24;0"/>
-                  </path>
-                  <path fill="#fff" fill-opacity="0" stroke="none" d="M12 11l-8 -5h16l-8 5Z">
-                    <animate fill="freeze" attributeName="fill-opacity" begin="1.2s" dur="0.15s" values="0;0.3"/>
-                  </path>
-                  <path fill="#000" fill-opacity="0" stroke="none" d="M19 13c3.31 0 6 2.69 6 6c0 3.31 -2.69 6 -6 6c-3.31 0 -6 -2.69 -6 -6c0 -3.31 2.69 -6 6 -6Z">
-                    <set fill="freeze" attributeName="fill-opacity" begin="0.8s" to="1"/>
-                  </path>
-                  <path stroke-dasharray="6" stroke-dashoffset="6" d="M19 16v5">
-                    <animate fill="freeze" attributeName="stroke-dashoffset" begin="0.8s" dur="0.2s" values="6;0"/>
-                  </path>
-                  <path stroke-dasharray="4" stroke-dashoffset="4" d="M19 21l2 -2M19 21l-2 -2">
-                    <animate fill="freeze" attributeName="stroke-dashoffset" begin="1s" dur="0.2s" values="4;0"/>
-                  </path>
-                </g>
-              </mask>
-              <rect width="24" height="24" fill="currentColor" mask="url(#lineMdEmailArrowDownTwotone0)"/>
-            </svg>
-            <span class="ml-2 text-black text-xl font-bold">{{ surat.masuk }}</span>
-          </div>
-        </div>
-
-        <div class="flex-1 flex flex-col space-y-2 box-content h-16 w-auto p-4 border-2 rounded-md">      
-          <strong class="text-black font-bold text-base">Surat Dalam Proses</strong>
-          <div class="flex flex-row">
-            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="25" viewBox="0 0 20 20">
-              <mask id="lineMdEmailArrowUp0">
-                <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
-                  <path stroke-dasharray="64" stroke-dashoffset="64" d="M4 5h16c0.55 0 1 0.45 1 1v12c0 0.55 -0.45 1 -1 1h-16c-0.55 0 -1 -0.45 -1 -1v-12c0 -0.55 0.45 -1 1 -1Z">
-                    <animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="64;0"/>
-                  </path>
-                  <path stroke-dasharray="24" stroke-dashoffset="24" d="M3 6.5l9 5.5l9 -5.5">
-                    <animate fill="freeze" attributeName="stroke-dashoffset" begin="0.6s" dur="0.2s" values="24;0"/>
-                  </path>
-                  <path fill="#000" fill-opacity="0" stroke="none" d="M19 13c3.31 0 6 2.69 6 6c0 3.31 -2.69 6 -6 6c-3.31 0 -6 -2.69 -6 -6c0 -3.31 2.69 -6 6 -6Z">
-                    <set fill="freeze" attributeName="fill-opacity" begin="0.8s" to="1"/></path><path stroke-dasharray="6" stroke-dashoffset="6" d="M19 21v-5">
-                    <animate fill="freeze" attributeName="stroke-dashoffset" begin="0.8s" dur="0.2s" values="6;0"/>
-                  </path>
-                  <path stroke-dasharray="4" stroke-dashoffset="4" d="M19 16l2 2M19 16l-2 2">
-                    <animate fill="freeze" attributeName="stroke-dashoffset" begin="1s" dur="0.2s" values="4;0"/>
-                  </path>
-                </g>
-              </mask>
-              <rect width="24" height="24" fill="currentColor" mask="url(#lineMdEmailArrowUp0)"/>
-            </svg>
-            <span class="ml-2 text-black text-xl font-bold">{{ surat.proses }}</span>
-          </div>
-        </div>
-
-        <!-- <div v-if="['3', '4', '16', '2'].includes(surat.roles)" class="flex-1 flex flex-col space-y-2 box-content h-16 w-auto p-4 border-2 rounded-md"> -->
-        <div class="flex-1 flex flex-col space-y-2 box-content h-16 w-auto p-4 border-2 rounded-md">      
-          <strong class="text-black font-bold text-base">Surat Selesai</strong>
-          <div class="flex flex-row">      
-            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="25" viewBox="0 0 20 20">
-              <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
-                <path stroke-dasharray="64" stroke-dashoffset="64" d="M6 5h16c0.55 0 1 0.45 1 1v12c0 0.55 -0.45 1 -1 1h-16c-0.55 0 -1 -0.45 -1 -1v-12c0 -0.55 0.45 -1 1 -1Z">
-                  <animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="64;0"/>
-                </path>
-                <path stroke-dasharray="36" stroke-dashoffset="36" d="M19 23h-17c-0.55 0 -1 -0.45 -1 -1v-13">
-                  <animate fill="freeze" attributeName="stroke-dashoffset" begin="0.3s" dur="0.3s" values="36;0"/>
-                </path>
-                <path stroke-dasharray="24" stroke-dashoffset="24" d="M5 6.5l9 5.5l9 -5.5">
-                  <animate fill="freeze" attributeName="stroke-dashoffset" begin="0.6s" dur="0.2s" values="24;0"/>
-                </path> 
-              </g>
-            </svg>
-            <span class="ml-2 text-black text-xl font-bold">{{ surat.selesai }}</span>
-          </div>
-        </div>
-      </div> 
+    <div class="flex flex-col gap-4 mt-4 mb-6 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 class="page-heading">{{ salam }}, {{ $page.props.currentUser.nama_lengkap }}</h1>
+        <p class="mt-1 text-gray-600">{{ hariIni }}</p>
+      </div>
+      <Link v-if="bolehAkses('module.surat.pengajuan.index')" :href="route('admin.surat.pengajuan.create')" class="self-start btn-ui btn-main sm:self-auto">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Ajukan surat
+      </Link>
     </div>
+
+    <section class="overflow-hidden surface" aria-label="Alur surat">
+      <div class="px-6 pt-6 pb-7 md:px-8">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h2 class="text-lg font-bold text-gray-900">Alur surat</h2>
+          <p class="text-gray-600">{{ formatMoney(surat.total) }} surat tercatat</p>
+        </div>
+
+        <div class="flex h-4 mt-5 overflow-hidden bg-gray-200 rounded-md" style="gap: 2px;" aria-hidden="true">
+          <template v-for="tahap in alur" :key="tahap.label">
+            <div v-if="tahap.jumlah > 0" :class="tahap.warna" :style="{ flexGrow: tahap.jumlah, flexBasis: 0, minWidth: '8px' }"></div>
+          </template>
+          <div v-if="lainnya > 0" :style="{ flexGrow: lainnya, flexBasis: 0 }"></div>
+        </div>
+      </div>
+
+      <div class="grid border-t border-gray-200 divide-y divide-gray-200 md:grid-cols-3 md:divide-y-0 md:divide-x">
+        <component
+          :is="tahap.href ? 'Link' : 'div'"
+          v-for="tahap in alur"
+          :key="tahap.label"
+          :href="tahap.href"
+          :class="{ 'block px-6 py-6 md:px-8 transition-colors duration-150 focus:outline-none focus-visible:bg-blue-50': true, 'hover:bg-gray-50': tahap.href }">
+          <span class="flex items-center gap-2.5 font-semibold text-gray-800">
+            <span :class="['w-3 h-3 rounded-sm flex-none', tahap.warna]"></span>
+            {{ tahap.label }}
+          </span>
+          <span class="block mt-3 text-5xl font-bold text-gray-900" style="letter-spacing: -0.03em; font-variant-numeric: tabular-nums;">{{ formatMoney(tahap.jumlah) }}</span>
+          <span class="block mt-3 text-gray-600">{{ tahap.keterangan }}</span>
+        </component>
+      </div>
+    </section>
   </admin-layout>
 </template>
 
 <script>
-    import { ref } from "vue";
-    import { Head, Link, useForm } from '@inertiajs/inertia-vue3';
+    import { computed } from "vue";
+    import { Head, Link, usePage } from '@inertiajs/inertia-vue3';
     import AdminLayout from '@/Layouts/AdminLayout.vue';
     import Breadcrumb from '@/Layouts/Breadcrumb.vue';
-    import DialogModal from '@/Components/Modal/DialogModal.vue';
+    import { hasAccess } from '@/mixins';
 
     export default {
-      name: 'TransaksiPenagihanIndex',
+      name: 'DashboardIndex',
       components: {
         Head,
-            Link,
-            AdminLayout,
-            Breadcrumb,
-            DialogModal,
-        },
+        Link,
+        AdminLayout,
+        Breadcrumb,
+      },
       props: {
         breadcrumbs: {
           type: Array
@@ -119,5 +75,47 @@
           required: true
         }
       },
+      setup(props) {
+        const sekarang = new Date();
+        const jam = sekarang.getHours();
+        const salam = jam < 11 ? 'Selamat pagi' : jam < 15 ? 'Selamat siang' : jam < 18 ? 'Selamat sore' : 'Selamat malam';
+        const hariIni = sekarang.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+        const bolehAkses = (akses) => hasAccess(akses, usePage().props.value.currentUser.jabatan.hak_akses);
+
+        const alur = computed(() => [
+          {
+            label: 'Surat masuk',
+            jumlah: props.surat.masuk,
+            keterangan: 'Menunggu ditanggapi',
+            warna: 'bg-yellow-400',
+            href: bolehAkses('module.surat.masuk.index') ? route('admin.surat.masuk.index') : null,
+          },
+          {
+            label: 'Dalam proses',
+            jumlah: props.surat.proses,
+            keterangan: 'Menunggu disposisi pimpinan',
+            warna: 'bg-blue-500',
+            href: bolehAkses('module.surat.masuk.index') ? route('admin.surat.masuk.index') : null,
+          },
+          {
+            label: 'Selesai',
+            jumlah: props.surat.selesai,
+            keterangan: 'Sudah didisposisi',
+            warna: 'bg-green-500',
+            href: bolehAkses('module.surat.disposisi.index') ? route('admin.surat.disposisi.index') : null,
+          },
+        ]);
+
+        const lainnya = computed(() => props.surat.total - props.surat.masuk - props.surat.proses - props.surat.selesai);
+
+        return {
+          salam,
+          hariIni,
+          bolehAkses,
+          alur,
+          lainnya,
+        }
+      }
     }
 </script>

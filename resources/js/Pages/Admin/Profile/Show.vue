@@ -7,33 +7,33 @@
     </template>
 
     <template #page-title>
-      <h2 class="text-dark-7 text-lg font-medium mr-auto">Profile</h2>
+      <h2 class="page-heading">Profile</h2>
     </template>
 
-    <div v-if="status" class="bg-green-400 text-white mt-6 my-6 p-4 rounded-md">
+    <div v-if="status" class="mb-6 px-4 py-3 rounded-lg border bg-green-50 border-green-200 text-green-800 font-medium">
       <span>Profile berhasil disimpan.</span>
     </div>
     
     <form @submit.prevent="submit()">
-      <div class="flex flex-col space-y-4">
-        <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-8">
+      <div class="flex flex-col space-y-5">
+        <div class="flex flex-col md:flex-row space-y-5 md:space-y-0 md:space-x-6">
           <div class="flex-1 flex flex-col space-y-2">
-            <span class="text-black font-medium">Nama Lengkap <span class="text-red-400">*</span></span>
-            <input type="text" :class="{ 'rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-200': true, 'border-red-400': form.errors.nama_lengkap }" v-model="form.nama_lengkap" :disabled="form.processing">
-            <span v-if="form.errors.nama_lengkap" class="text-red-400 italic">{{ form.errors.nama_lengkap }}</span>
+            <span class="field-label">Nama Lengkap <span class="text-red-500">*</span></span>
+            <input type="text" :class="{ 'field': true, 'field-error': form.errors.nama_lengkap }" v-model="form.nama_lengkap" :disabled="form.processing">
+            <span v-if="form.errors.nama_lengkap" class="field-message">{{ form.errors.nama_lengkap }}</span>
           </div>
         </div>
 
-        <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-8">
+        <div class="flex flex-col md:flex-row space-y-5 md:space-y-0 md:space-x-6">
           <div class="flex-1 flex flex-col space-y-2">
-            <span class="text-black font-medium">Alamat Email <span class="text-red-400">*</span></span>
-            <input type="email" :class="{ 'rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-200': true, 'border-red-400': form.errors.email }" v-model="form.email" :disabled="form.processing">
-            <span v-if="form.errors.email" class="text-red-400 italic">{{ form.errors.email }}</span>
+            <span class="field-label">Alamat Email <span class="text-red-500">*</span></span>
+            <input type="email" :class="{ 'field': true, 'field-error': form.errors.email }" v-model="form.email" :disabled="form.processing">
+            <span v-if="form.errors.email" class="field-message">{{ form.errors.email }}</span>
           </div>
           <div class="flex-1 flex flex-col space-y-2">
-            <span class="text-black font-medium">Username <span class="text-red-400">*</span></span>
-            <input type="text" :class="{ 'rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-200': true, 'border-red-400': form.errors.username }" v-model="form.username" :disabled="true">
-            <span v-if="form.errors.username" class="text-red-400 italic">{{ form.errors.username }}</span>
+            <span class="field-label">Username <span class="text-red-500">*</span></span>
+            <input type="text" :class="{ 'field': true, 'field-error': form.errors.username }" v-model="form.username" :disabled="true">
+            <span v-if="form.errors.username" class="field-message">{{ form.errors.username }}</span>
           </div>
         </div>
 
@@ -69,17 +69,17 @@
 
         <div class="flex md:space-x-8">
           <div class="flex-1 flex flex-col space-y-2">
-            <span class="text-black font-medium">Alamat Lengkap <span class="text-red-400">*</span></span>
-            <textarea rows="1" :class="{ 'w-full rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-200': true, 'border-red-400': form.errors.alamat_lengkap }" v-model="form.alamat_lengkap" :disabled="form.processing" />
-            <span v-if="form.errors.alamat_lengkap" class="text-red-400 italic">{{ form.errors.alamat_lengkap }}</span>
+            <span class="field-label">Alamat Lengkap <span class="text-red-500">*</span></span>
+            <textarea rows="1" :class="{ 'field': true, 'field-error': form.errors.alamat_lengkap }" v-model="form.alamat_lengkap" :disabled="form.processing" />
+            <span v-if="form.errors.alamat_lengkap" class="field-message">{{ form.errors.alamat_lengkap }}</span>
           </div>
         </div>
 
-        <div class="flex flex-row justify-end space-x-4">
-          <button type="button" class="py-3 px-6 text-center shadow-md rounded-md font-semibold text-white bg-gray-400 focus:outline-none focus:ring-4 focus:ring-gray-300 disabled:cursor-not-allowed" @click.prevent="form.reset();form.clearErrors()" :disabled="form.processing">
+        <div class="flex flex-row justify-end gap-3 pt-2">
+          <button type="button" class="btn-ui btn-ghost" @click.prevent="form.reset();form.clearErrors()" :disabled="form.processing">
             Ulang
           </button>
-          <button type="submit" class="py-3 px-6 text-center shadow-md rounded-md font-semibold text-white bg-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:cursor-not-allowed" :disabled="form.processing">
+          <button type="submit" class="btn-ui btn-main" :disabled="form.processing">
             Simpan
           </button>
         </div>
@@ -169,4 +169,4 @@
       }
     }
   }
-</script>
+</script>

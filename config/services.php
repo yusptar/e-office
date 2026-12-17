@@ -30,4 +30,9 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Password paraf pimpinan. Hanya dibaca di server, jangan dikirim ke halaman.
+    'paraf' => [
+        'password' => env('PARAF_PASS'),
+    ],
+
 ];

@@ -8,14 +8,21 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Inertia\Inertia;
 use App\Models\SuratMasuk;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Exception;
 
 class SuratMasukController extends Controller
 {
+    private const PARAF_MAKS_PERCOBAAN = 5;
+    private const PARAF_KUNCI_DETIK = 300;
+    private const PARAF_BERLAKU_MENIT = 10;
+
     private $breadcrumbs;
     /**
      *
@@ -123,7 +130,11 @@ class SuratMasukController extends Controller
 
         DB::beginTransaction();
         try {
-            $pengajuan->fill($request->except(['file_surat']));
+            $pengajuan->fill($request->except([
+                'file_surat',
+                // Hanya boleh berubah lewat proses tanggapi/disposisi
+                'paraf', 'status', 'catatan_ka', 'rencana_aksi',
+            ]));
             if ($request->hasFile('file_surat')) {
                 if ($pengajuan->file_surat) {
                     Storage::disk('public')->delete($pengajuan->file_surat);
@@ -161,8 +172,62 @@ class SuratMasukController extends Controller
         }
     }
 
+    /**
+     * Periksa password paraf. Kalau benar, pengguna ini boleh membubuhkan
+     * paraf pada surat ini saja selama beberapa menit ke depan.
+     */
+    public function verifikasiParaf(Request $request, SuratMasuk $pengajuan)
+    {
+        $request->validate(['password' => 'required|string|max:255']);
+
+        $kunci = 'paraf:' . Auth::id();
+        if (RateLimiter::tooManyAttempts($kunci, self::PARAF_MAKS_PERCOBAAN)) {
+            $menit = (int) ceil(RateLimiter::availableIn($kunci) / 60);
+            throw ValidationException::withMessages([
+                'password' => "Terlalu banyak percobaan. Coba lagi dalam {$menit} menit.",
+            ]);
+        }
+
+        $benar = (string) config('services.paraf.password');
+        if ($benar === '') {
+            throw ValidationException::withMessages([
+                'password' => 'Password paraf belum diatur di server. Hubungi admin.',
+            ]);
+        }
+
+        if (! hash_equals($benar, $request->input('password'))) {
+            RateLimiter::hit($kunci, self::PARAF_KUNCI_DETIK);
+            Log::warning('Password paraf salah', ['user_id' => Auth::id(), 'surat_id' => $pengajuan->id, 'ip' => $request->ip()]);
+            throw ValidationException::withMessages(['password' => 'Password salah.']);
+        }
+
+        RateLimiter::clear($kunci);
+        $request->session()->put(
+            $this->kunciIzinParaf($pengajuan),
+            Carbon::now()->addMinutes(self::PARAF_BERLAKU_MENIT)->timestamp
+        );
+
+        return response()->json(['ok' => true]);
+    }
+
+    private function kunciIzinParaf(SuratMasuk $pengajuan)
+    {
+        return 'izin_paraf_' . $pengajuan->id;
+    }
+
     public function persetujuan(Request $request, SuratMasuk $pengajuan)
     {
+        // Paraf hanya sah kalau passwordnya sudah diperiksa server (verifikasiParaf).
+        $sudahDiparaf = (string) $pengajuan->paraf === '1';
+        $mintaParaf = (string) $request->paraf === '1';
+        $izinBerlakuSampai = (int) $request->session()->get($this->kunciIzinParaf($pengajuan), 0);
+
+        if ($mintaParaf && ! $sudahDiparaf && $izinBerlakuSampai < Carbon::now()->timestamp) {
+            throw ValidationException::withMessages([
+                'paraf' => 'Paraf belum dikonfirmasi atau sudah kedaluwarsa. Klik Paraf dan masukkan password lagi.',
+            ]);
+        }
+
         DB::beginTransaction();
         try {
             $pengajuan->update([
@@ -170,10 +235,11 @@ class SuratMasukController extends Controller
                 'catatan_ka' => $request->catatan_ka,
                 'asal_surat' => $request->asal_surat,
                 'rencana_aksi' => $request->rencana_aksi,
-                'paraf' => $request->paraf
+                'paraf' => ($mintaParaf || $sudahDiparaf) ? 1 : null
             ]);
 
             DB::commit();
+            $request->session()->forget($this->kunciIzinParaf($pengajuan));
             return redirect()->route('admin.surat.masuk.index')->with('alertState', 'success')->with('alertMessage', 'Surat berhasil diterima.');
         } catch (Exception $e) {
             DB::rollback();

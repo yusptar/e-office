@@ -7,7 +7,7 @@
       </template>
       
       <template #page-title>
-        <h2 class="text-dark-7 text-lg font-medium mr-auto pb-5">Disposisi</h2>
+        <h2 class="page-heading">Disposisi</h2>
       </template>
   
       <pengajuan-form
@@ -43,4 +43,4 @@
         }
       }
     }
-  </script>
+  </script>

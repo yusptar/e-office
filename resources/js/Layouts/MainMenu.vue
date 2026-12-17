@@ -1,10 +1,10 @@
 <template>
   <ul>
-    <li v-for="menu in $page.props.mainMenu">
-      <div>
+    <li v-for="(menu, idx) in $page.props.mainMenu" :key="menu.uniqid || idx">
+      <div v-if="menu.type !== 'divider'">
         <Link v-if="!menu.children && hasAccess(menu.access, $page.props.currentUser.jabatan.hak_akses)" 
           :href="menu.route === '#' ? '#' : route(menu.route)" 
-          :class="{ 'h-12 flex items-center pl-5 mb-1 relative rounded-full': true, 'text-white bg-dark-1': menu.active, 'text-gray-300 hover:bg-dark-3': !menu.active }">
+          :class="{ 'side-link': true, 'side-link-active': menu.active }" :aria-current="menu.active ? 'page' : null">
           
           <!-- Ganti ikon di sini -->
           <slot :name="'icon-menu-' + menu.uniqid">
@@ -13,7 +13,7 @@
             </svg>
           </slot>
           
-          <div class="w-full ml-3 flex items-center"> {{ menu.text }} </div>
+          <span>{{ menu.text }}</span>
         </Link>
 
         <SubMenu v-else :menu="menu">
@@ -47,4 +47,4 @@
       }
     }
   }
-</script>
+</script>

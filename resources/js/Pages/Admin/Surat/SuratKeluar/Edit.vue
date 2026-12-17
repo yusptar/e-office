@@ -7,7 +7,7 @@
       </template>
       
       <template #page-title>
-        <h2 class="text-dark-7 text-lg font-medium mr-auto pb-5">Edit Surat</h2>
+        <h2 class="page-heading">Edit Surat</h2>
       </template>
   
       <pengajuan-form
@@ -48,4 +48,4 @@
         }
       }
     }
-  </script>
+  </script>

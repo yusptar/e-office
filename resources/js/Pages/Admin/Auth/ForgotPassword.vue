@@ -3,28 +3,28 @@
 
   <AuthLayout>
     <template #title>
-      <span class="font-extrabold tracking-wide">Lupa Password</span>
+      <h1 class="page-heading">Lupa password</h1>
     </template>
     
-    <div v-if="status" class="bg-green-400 mt-6 my-6 p-4 rounded-md">
+    <div v-if="status" class="mb-6 px-4 py-3 rounded-lg border bg-green-50 border-green-200 text-green-800 font-medium">
       <span>{{ status }}</span>
     </div>
 
     <form @submit.prevent="submit()">
-      <div class="flex flex-col space-y-4">
+      <div class="flex flex-col space-y-5">
         <div class="flex flex-col space-y-2">
-          <span class="text-black font-medium">Alamat Email <span class="text-red-400">*</span></span>
-          <input type="text" :class="{ 'rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-200': true, 'border-red-400': form.errors.email }" v-model="form.email" :disabled="form.processing">
-          <span v-if="form.errors.email" class="text-red-400 italic">{{ form.errors.email }}</span>
+          <span class="field-label">Alamat Email <span class="text-red-500">*</span></span>
+          <input type="text" :class="{ 'field': true, 'field-error': form.errors.email }" v-model="form.email" :disabled="form.processing">
+          <span v-if="form.errors.email" class="field-message">{{ form.errors.email }}</span>
         </div>
         <div class="flex flex-col">
           <div class="flex flex-row items-center justify-end space-x-4">
-            <Link :href="route('login')" class="underline text-sm text-black">
+            <Link :href="route('login')" class="font-medium text-sm text-blue-600 hover:underline">
                 Ingat kata sandi?
             </Link>
           </div>
-          <button type="submit" class="w-full py-3 px-6 mt-4 text-center shadow-md rounded-md font-semibold text-white bg-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:cursor-not-allowed" :disabled="form.processing">
-            KIRIM EMAIL RESET PASSWORD
+          <button type="submit" class="w-full mt-4 btn-ui btn-main" :disabled="form.processing">
+            Kirim email reset password
           </button>
         </div>
       </div>

@@ -7,7 +7,7 @@
     </template>
     
     <template #page-title>
-      <h2 class="text-dark-7 text-lg font-medium mr-auto pb-5">Edit Group User</h2>
+      <h2 class="page-heading">Edit Group User</h2>
     </template>
 
     <jabatan-form
@@ -48,4 +48,4 @@
       }
     }
   }
-</script>
+</script>

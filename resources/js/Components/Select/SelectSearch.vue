@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col">
     <div class="relative">
-      <input type="text" class="w-full pr-8" :class="class" :style="style" :value="selectLabel" readonly @focus="showOptions()" :placeholder="placeholder" :disabled="disabled">
+      <input type="text" class="w-full pr-14 cursor-pointer" :class="class" :style="style" :value="selectLabel" readonly @focus="showOptions()" :placeholder="placeholder" :disabled="disabled">
       <svg v-show="clearable && modelValue.length > 0" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="w-4 h-4 absolute right-8 top-3.5 cursor-pointer" viewBox="0 0 16 16" @click="clear()">
         <path d="M8.086 2.207a2 2 0 0 1 2.828 0l3.879 3.879a2 2 0 0 1 0 2.828l-5.5 5.5A2 2 0 0 1 7.879 15H5.12a2 2 0 0 1-1.414-.586l-2.5-2.5a2 2 0 0 1 0-2.828l6.879-6.879zm2.121.707a1 1 0 0 0-1.414 0L4.16 7.547l5.293 5.293 4.633-4.633a1 1 0 0 0 0-1.414l-3.879-3.879zM8.746 13.547 3.453 8.254 1.914 9.793a1 1 0 0 0 0 1.414l2.5 2.5a1 1 0 0 0 .707.293H7.88a1 1 0 0 0 .707-.293l.16-.16z"/>
       </svg>
@@ -16,18 +16,18 @@
         leave-active-class="transition ease-in duration-75"
         leave-from-class="transform opacity-100 scale-100"
         leave-to-class="transform opacity-0 scale-95">
-        <div v-show="show" class="absolute w-full z-50 mt-2 shadow-lg origin-top border bg-white border-black rounded-md">
-          <div v-if="!disableSearch" class="py-2 px-4">
+        <div v-show="show" class="absolute w-full z-50 mt-1 overflow-hidden shadow-xl origin-top border bg-white border-gray-200 rounded-lg">
+          <div v-if="!disableSearch" class="p-2 border-b border-gray-200">
             <div class="relative">
-              <input type="text" v-model="search" placeholder="Pencarian" class="w-full pl-8 rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-200">
-              <svg class="w-4 h-4 absolute left-2.5 top-3.5 pointer-events-none" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <input type="text" v-model="search" placeholder="Pencarian" class="field pl-9">
+              <svg class="w-4 h-4 absolute left-3 top-3.5 text-gray-500 pointer-events-none" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
               </svg>
             </div>
           </div>
-          <div v-show="dropdown.length === 0" class="py-2 px-4">Tidak ada data untuk ditampilkan.</div>
-          <div v-show="dropdown.length > 0" class="flex flex-col max-h-40 overflow-y-auto">
-            <span v-for="option in dropdown" class="hover:bg-blue-400 hover:text-white py-2 px-4 cursor-pointer" @click="select(option)">
+          <div v-show="dropdown.length === 0" class="py-3 px-4 text-gray-600">Tidak ada data untuk ditampilkan.</div>
+          <div v-show="dropdown.length > 0" class="flex flex-col max-h-56 py-1 overflow-y-auto">
+            <span v-for="option in dropdown" class="hover:bg-blue-50 hover:text-blue-800 py-2 px-4 cursor-pointer" @click="select(option)">
               <slot name="option" :option="option">
                 {{ option[label] }}
               </slot>
@@ -126,4 +126,4 @@
       }
     }
   }
-</script>
+</script>

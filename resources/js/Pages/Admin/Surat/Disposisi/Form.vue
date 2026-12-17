@@ -1,22 +1,22 @@
 <template>
   <form @submit.prevent="submit()">
-    <div class="flex flex-col space-y-4">
+    <div class="flex flex-col space-y-5">
       <!-- <div class="flex flex-col space-y-4">
         <div v-if="pengajuan && file_path" class="mt-4">
           <div v-if="file_path.endsWith('.pdf')">
             <span class="text-black font-medium">File yang Diunggah:</span>
-            <embed :src="file_path" width="70%" height="400px" type="application/pdf" class="border border-gray-300" />
+            <embed :src="file_path" width="100%" height="520px" type="application/pdf" class="mt-2 border border-gray-300 rounded-lg" />
           </div>
           <div v-else-if="file_path.endsWith('.doc') || file_path.endsWith('.docx')">
             <span class="text-black font-medium">File yang Diunggah:</span>
-            <iframe :src="`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(file_path)}`" width="70%" height="400px" class="border border-gray-300"></iframe>
+            <iframe :src="`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(file_path)}`" width="100%" height="520px" class="mt-2 border border-gray-300 rounded-lg"></iframe>
           </div>
         </div>
       </div> -->
       <div v-if="qrCodeUrl" class="flex flex-col items-center mt-4">
-        <span class="text-black font-medium"></span>
-        <a :href="qrCodeUrl" target="_blank" class="text-blue-500 underline mt-2"> 
-          <qrcode-vue :value="qrCodeUrl" :size="500" class="mt-2" />
+        <span class="field-label"></span>
+        <a :href="qrCodeUrl" target="_blank" class="p-5 bg-white border border-gray-200 rounded-xl" aria-label="Buka keterangan tanda tangan elektronik"> 
+          <qrcode-vue :value="qrCodeUrl" :size="320" class="max-w-full" />
         </a>
       </div>
     </div>

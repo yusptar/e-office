@@ -2,24 +2,101 @@
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
 
+/*
+ | Komponen tampilan E-Office.
+ | Pakai kelas-kelas ini di halaman baru supaya tampilannya tetap seragam:
+ |   tombol  : btn-ui + btn-main | btn-soft | btn-ghost | btn-danger  (btn-icon, btn-sm)
+ |   formulir: field, field-file, field-error, field-label, field-message
+ |   status  : badge + badge-blue | badge-gold | badge-green | badge-red
+ |   lainnya : surface, page-heading, data-table, icon-btn
+ */
+@layer components {
+  /* Tombol */
+  .btn-ui {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-transparent px-5 font-semibold text-sm whitespace-nowrap transition-colors duration-150;
+    min-height: 42px;
+  }
+  .btn-ui:focus { @apply outline-none; }
+  .btn-ui:focus-visible, .icon-btn:focus-visible { @apply outline-none ring-2 ring-blue-400 ring-offset-2; }
+  .btn-ui:disabled { @apply opacity-50 cursor-not-allowed; }
+  .btn-main { @apply bg-blue-600 text-white; }
+  .btn-main:hover:not(:disabled) { @apply bg-blue-700; }
+  .btn-soft { @apply bg-blue-50 text-blue-700 border-blue-200; }
+  .btn-soft:hover:not(:disabled) { @apply bg-blue-100; }
+  .btn-ghost { @apply bg-white text-gray-700 border-gray-300; }
+  .btn-ghost:hover:not(:disabled) { @apply bg-gray-100; }
+  .btn-danger { @apply bg-red-500 text-white; }
+  .btn-danger:hover:not(:disabled) { @apply bg-red-600; }
+  .btn-icon { @apply px-0; width: 42px; }
+  .btn-sm { @apply px-3.5; min-height: 36px; }
 
-/* Works on Firefox */
+  .icon-btn { @apply inline-flex items-center justify-center w-9 h-9 rounded-lg text-blue-600 transition-colors duration-150; }
+  .icon-btn:hover { @apply bg-blue-50; }
+  .icon-btn-danger { @apply text-red-500; }
+  .icon-btn-danger:hover { @apply bg-red-50; }
+
+  /* Formulir */
+  .field { @apply block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm leading-5 text-gray-900 placeholder-gray-500; }
+  select.field { @apply pr-10; }
+  .field:focus { @apply outline-none border-blue-500 ring-2 ring-blue-200; }
+  .field:disabled { @apply bg-gray-100 text-gray-600 cursor-not-allowed; }
+  .field-error { @apply border-red-400; }
+  .field-label { @apply font-semibold text-sm text-gray-800; }
+  .field-message { @apply text-sm text-red-600; }
+  .field-file { @apply p-1.5 text-gray-600; }
+  .field-file::file-selector-button { @apply mr-3 rounded-md border-0 bg-blue-50 px-4 py-2 font-semibold text-blue-700 cursor-pointer; }
+  .field-file::-webkit-file-upload-button { @apply mr-3 rounded-md border-0 bg-blue-50 px-4 py-2 font-semibold text-blue-700 cursor-pointer; }
+  .form-tick:focus-visible { @apply ring-2 ring-blue-300 ring-offset-1; }
+
+  /* Status: hanya penanda, sengaja dibuat berbeda dari tombol */
+  .badge { @apply inline-flex items-center gap-2 rounded-md px-2.5 py-1 text-xs font-semibold whitespace-nowrap cursor-default; }
+  .badge::before { content: ''; @apply w-1.5 h-1.5 rounded-full bg-current flex-none; }
+  .badge-blue { @apply bg-blue-50 text-blue-700; }
+  .badge-gold { @apply bg-yellow-100 text-yellow-700; }
+  .badge-green { @apply bg-green-100 text-green-700; }
+  .badge-red { @apply bg-red-100 text-red-700; }
+
+  /* Bidang halaman */
+  .surface { @apply bg-white border border-gray-200 rounded-xl; }
+  .page-heading { @apply text-2xl font-bold text-gray-900; letter-spacing: -0.015em; }
+  .dialog-title { @apply w-full text-xl font-bold text-gray-900; letter-spacing: -0.01em; }
+
+  /* Tabel */
+  .data-table { @apply w-full table-auto border-collapse text-sm text-gray-800; font-variant-numeric: tabular-nums; }
+  .data-table thead { @apply text-gray-600 border-b border-gray-300; }
+  .data-table th { @apply text-sm font-semibold whitespace-nowrap; }
+  .data-table tbody tr + tr { @apply border-t border-gray-200; }
+
+  .data-table .col-wide { min-width: 200px; }
+  /* Kolom aksi tetap terlihat saat tabel lebar digeser */
+  .data-table .col-action { @apply sticky right-0 bg-white; }
+  .data-table tr.group:hover .col-action { @apply bg-blue-50; }
+
+  /* Menu samping */
+  .side-link { @apply flex items-center w-full gap-3 px-3 mb-1 rounded-lg font-medium text-blue-100 transition-colors duration-150; min-height: 44px; }
+  .side-link svg { @apply w-5 h-5 flex-none; }
+  .side-link:hover { @apply bg-dark-3 text-white; }
+  .side-link:focus-visible { @apply outline-none ring-2 ring-blue-300; }
+  .side-link-active, .side-link-active:hover { @apply bg-white text-blue-800 font-semibold; }
+  .side-link-open { @apply text-white; }
+}
+
 * {
   scrollbar-width: thin;
-  scrollbar-color: lightgray white;
+  scrollbar-color: #C1CDD3 transparent;
+}
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background-color: #C1CDD3; border-radius: 8px; }
+
+/* Kalender (flatpickr) mengikuti warna aplikasi */
+.flatpickr-calendar { font-family: inherit; }
+.flatpickr-day.selected, .flatpickr-day.selected:hover,
+.flatpickr-day.startRange, .flatpickr-day.endRange {
+  background: #0E5674 !important;
+  border-color: #0E5674 !important;
 }
 
-/* Works on Chrome, Edge, and Safari */
-*::-webkit-scrollbar {
-  width: 8px;
-}
-
-*::-webkit-scrollbar-track {
-  background: white;
-}
-
-*::-webkit-scrollbar-thumb {
-  background-color: lightgray;
-  border-radius: 20px;
-  border: 1px solid white;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

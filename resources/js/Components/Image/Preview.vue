@@ -1,5 +1,5 @@
 <template>
-  <img v-if="src" :src="src" class="w-40 h-auto cursor-pointer" @click="show = !show">
+  <img v-if="src" :src="src" class="w-40 h-auto rounded-lg border border-gray-200 cursor-pointer" @click="show = !show">
   
   <teleport to="body">
     <transition leave-active-class="duration-200">
@@ -11,7 +11,7 @@
           leave-from-class="opacity-100"
           leave-to-class="opacity-0">
           <div v-show="show" class="fixed inset-0 transform transition-all" @click="close">
-            <div class="absolute inset-0 bg-gray-500 opacity-50"></div>
+            <div class="absolute inset-0 bg-blue-900 opacity-60"></div>
           </div>
         </transition>
 

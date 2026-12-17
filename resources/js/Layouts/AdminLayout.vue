@@ -1,103 +1,120 @@
 <template>
-  <!-- BEGIN: Mobile Menu -->
-  <div class="border-b border-dark-3 bg-dark-2 -mx-1 sm:-mx-8 mb-6 md:hidden">
-    <div class="h-16 px-3 sm:px-8 flex items-center">
-      <a href="" class="flex mr-auto">
-        <logo-image class="max-h-10 sm:max-h-12 w-auto object-contain" />
-      </a>
-      <!-- Hamburger Button -->
-      <a href="javascript:;" @click.prevent="openMobileMenu = !openMobileMenu" class="mr-2">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="w-8 h-8 text-white" viewBox="0 0 16 16">
-          <path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5z" />
-        </svg>
-      </a>
-      <!-- User Menu -->
-      <user-menu class="mt-2 w-56 origin-top-right right-0">
-        <img :src="'https://ui-avatars.com/api/?background=0D8ABC&color=fff&name=' + $page.props.currentUser.nama_lengkap" :alt="$page.props.currentUser.nama_lengkap" class="rounded-full h-8 w-8 object-cover">
-      </user-menu>
-    </div>
-    <!-- Mobile Menu Content -->
-    <transition-slide :show="openMobileMenu">
-      <main-menu class="border-t border-dark-3 py-5 px-5" />
-    </transition-slide>
-  </div>
-  <!-- END: Mobile Menu -->
-  <div class="flex min-h-screen-95">
-      <!-- BEGIN: Side Menu -->
-      <nav class="pr-5 h-full overflow-x-hidden hidden md:block flex-flex-col fixed bg-dark-3" style="width: 250px;">
-        <div class="h-full flex flex-col">
-          <a href="" class="flex items-center justify-center pl-5 pt-6">
-            <logo-image class="w-8 h-8 sm:w-10 sm:h-10 md:w-16 md:h-16 lg:w-48 lg:h-48" />
-          </a>
-          <div class="w-full h-px z-10 relative bg-dark-3 my-6"></div>
-          <div class="overflow-y-auto pl-3" style="height: calc(103vh - 210px)">
-            <main-menu />
-          </div>
-          <user-menu hide-namecard class="mt-2 w-full origin-top-right left-0 bottom-20">
-            <div class="py-2 pl-4 border-b border-dark-3 flex items-center">
-              <img :src="'https://ui-avatars.com/api/?background=0D8ABC&color=fff&name=' + $page.props.currentUser.nama_lengkap" :alt="$page.props.currentUser.nama_lengkap" class="rounded-full h-8 w-8 object-cover">
-              <div class="ml-3">
-                <div class="font-medium text-white">{{ $page.props.currentUser.nama_lengkap }}</div>
-                <div class="text-xs mt-0.5 text-gray-400">{{ $page.props.currentUser.jabatan.nama_jabatan }}</div>
-              </div>
-            </div>
-          </user-menu>
-        </div>
+  <div class="min-h-screen bg-gray-50">
+    <!-- BEGIN: Side Menu -->
+    <aside class="fixed inset-y-0 left-0 z-30 flex-col hidden w-64 bg-dark-2 xl:flex">
+      <Link :href="route('admin.dashboard.index')" class="flex items-center gap-3 px-5 pt-6 pb-5 text-white">
+        <logo-image img-class="w-auto h-14 flex-none" />
+        <span>
+          <span class="block text-lg font-bold leading-6">E-Office</span>
+          <span class="block text-xs leading-4 text-blue-200">RS Tk. II dr. Soepraoen</span>
+        </span>
+      </Link>
+      <nav class="flex-1 px-3 py-3 overflow-y-auto" aria-label="Menu utama">
+        <main-menu />
       </nav>
-      <!-- END: Side Menu -->
-      <!-- BEGIN: Content -->
-      <div class="rounded-30px px-4 max-w-full shadow-md my-6 mr-2 md:mr-8 py-0 md:px-6 min-w-0 min-h-full flex-1 pb-10 bg-white ml-4 md:ml-72">
-          <!-- BEGIN: Top Bar -->
-          <div class="flex items-center relative border-b border-dark-3" style="height: 67px;">
-              <!-- BEGIN: Breadcrumb -->
-              <slot name="breadcrumbs">
-                <breadcrumb />
-              </slot>
-              <!-- END: Breadcrumb -->
+      <div class="p-3 border-t border-dark-1">
+        <user-menu hide-namecard class="left-0 w-full mb-2 origin-bottom bottom-full">
+          <div class="flex items-center gap-3 p-2 rounded-lg hover:bg-dark-3">
+            <avatar :name="$page.props.currentUser.nama_lengkap" />
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold text-white truncate">{{ $page.props.currentUser.nama_lengkap }}</div>
+              <div class="text-xs text-blue-200 truncate">{{ $page.props.currentUser.jabatan.nama_jabatan }}</div>
+            </div>
+            <svg xmlns="http://www.w3.org/2000/svg" class="flex-none w-4 h-4 text-blue-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg>
           </div>
-          <!-- END: Top Bar -->
-          <!-- BEGIN: Alert -->
-          <div v-if="$page.props.flash.alertMessage" :class="{ 'bg-red-400':$page.props.flash.alertState === 'error', 'bg-blue-400':$page.props.flash.alertState === 'info', 'bg-yellow-400':$page.props.flash.alertState === 'warning', 'bg-green-400':$page.props.flash.alertState === 'success', 'text-white mt-6 p-4 rounded-md': true }">
-            <span>{{ $page.props.flash.alertMessage }}</span>
-          </div>
-          <!-- END: Alert -->
-          <!-- BEGIN: Page Title -->
-          <div v-if="$slots['page-title']" class="flex items-center my-4">
-            <slot name="page-title" />
-          </div>
-          <!-- END: Page Title -->
-          <!-- BEGIN: Content -->
-          <slot />
-          <!-- END: Content -->
+        </user-menu>
       </div>
-      <!-- END: Content -->
+    </aside>
+    <!-- END: Side Menu -->
+
+    <!-- BEGIN: Mobile Menu -->
+    <header class="sticky top-0 z-30 bg-dark-2 xl:hidden">
+      <div class="flex items-center h-16 gap-3 px-4">
+        <Link :href="route('admin.dashboard.index')" class="flex items-center gap-3 mr-auto text-white">
+          <logo-image img-class="w-auto h-11 flex-none" />
+          <span class="text-lg font-bold">E-Office</span>
+        </Link>
+        <user-menu class="right-0 w-64 mt-2 origin-top-right">
+          <avatar :name="$page.props.currentUser.nama_lengkap" />
+        </user-menu>
+        <button type="button" class="flex items-center justify-center text-white rounded-lg w-11 h-11 hover:bg-dark-3" :aria-expanded="openMobileMenu" aria-label="Buka atau tutup menu" @click="openMobileMenu = !openMobileMenu">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path v-if="!openMobileMenu" d="M4 7h16M4 12h16M4 17h16"/>
+            <path v-else d="M6 6l12 12M18 6L6 18"/>
+          </svg>
+        </button>
+      </div>
+      <transition-slide :show="openMobileMenu">
+        <div class="px-3 py-3 overflow-y-auto border-t border-dark-1" style="max-height: calc(100vh - 64px);">
+          <main-menu />
+        </div>
+      </transition-slide>
+    </header>
+    <!-- END: Mobile Menu -->
+
+    <!-- BEGIN: Content -->
+    <main class="min-w-0 px-4 pt-5 pb-12 xl:ml-64 md:px-8">
+      <slot name="breadcrumbs">
+        <breadcrumb />
+      </slot>
+
+      <div v-if="$page.props.flash.alertMessage" role="status" :class="['mt-5 px-4 py-3 rounded-lg border font-medium', alertClass[$page.props.flash.alertState] || alertClass.info]">
+        {{ $page.props.flash.alertMessage }}
+      </div>
+
+      <div v-if="$slots['page-title']" class="flex items-center mt-4 mb-5">
+        <slot name="page-title" />
+      </div>
+
+      <div :class="{ 'surface p-4 md:p-6': !plain }">
+        <slot />
+      </div>
+    </main>
+    <!-- END: Content -->
   </div>
 </template>
 
 <script>
   import { ref } from "vue";
+  import { Link } from '@inertiajs/inertia-vue3';
   import UserMenu from '@/Layouts/UserMenu.vue';
   import MainMenu from '@/Layouts/MainMenuContainer.vue';
   import LogoImage from '@/Layouts/LogoImage.vue';
   import Breadcrumb from "@/Layouts/Breadcrumb.vue";
   import TransitionSlide from "@/Transitions/Slide.vue";
+  import Avatar from "@/Components/Avatar.vue";
 
   export default {
     name: 'AdminLayout',
     components: {
+      Link,
       UserMenu,
       MainMenu,
       LogoImage,
       TransitionSlide,
-      Breadcrumb
+      Breadcrumb,
+      Avatar
+    },
+    props: {
+      // true = isi halaman tidak dibungkus bidang putih
+      plain: {
+        type: Boolean,
+        default: () => false
+      }
     },
     setup() {
-      const userMenu = ref(false);
       const openMobileMenu = ref(false);
 
+      const alertClass = {
+        success: 'bg-green-50 border-green-200 text-green-800',
+        error: 'bg-red-50 border-red-200 text-red-800',
+        warning: 'bg-yellow-50 border-yellow-200 text-yellow-800',
+        info: 'bg-blue-50 border-blue-200 text-blue-800',
+      };
+
       return {
-        userMenu,
         openMobileMenu,
+        alertClass,
       }
     }
   }

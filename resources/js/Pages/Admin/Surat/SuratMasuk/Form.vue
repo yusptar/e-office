@@ -1,25 +1,25 @@
 <template>
   <form @submit.prevent="submit()">
-    <div class="flex flex-col space-y-4">
-      <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-8">
+    <div class="flex flex-col space-y-5">
+      <div class="flex flex-col md:flex-row space-y-5 md:space-y-0 md:space-x-6">
         <div class="flex-1 flex flex-col space-y-2">
-          <span class="text-black font-medium">No Surat <span class="text-red-400">*</span></span>
-          <input type="text" :class="{ 'rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-200': true, 'border-red-400': form.errors.no_surat }" v-model="form.no_surat" :disabled="form.processing">
-          <span v-if="form.errors.no_surat" class="text-red-400 italic">{{ form.errors.no_surat }}</span>
+          <span class="field-label">No Surat <span class="text-red-500">*</span></span>
+          <input type="text" :class="{ 'field': true, 'field-error': form.errors.no_surat }" v-model="form.no_surat" :disabled="form.processing">
+          <span v-if="form.errors.no_surat" class="field-message">{{ form.errors.no_surat }}</span>
         </div>
       </div>
 
-      <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-8">
+      <div class="flex flex-col md:flex-row space-y-5 md:space-y-0 md:space-x-6">
         <div class="flex-1 flex flex-col space-y-2">
-          <span class="text-black font-medium">Asal Surat<span class="text-red-400">*</span></span>
+          <span class="field-label">Asal Surat <span class="text-red-500">*</span></span>
           <select-search
             clearable
-            :class="{ 'rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-100': true, 'border-red-400': form.errors.asal_surat }"
+            :class="{ 'field': true, 'field-error': form.errors.asal_surat }"
             v-model="form.asal_surat"
             :disabled="form.processing"
             :options="disposisiOptions">
           </select-search>
-          <span v-if="form.errors.asal_surat" class="text-red-400 italic">{{ form.errors.asal_surat }}</span>
+          <span v-if="form.errors.asal_surat" class="field-message">{{ form.errors.asal_surat }}</span>
         </div>
         <!-- <div class="flex-1 flex flex-col space-y-2">
           <span class="text-black font-medium">Asal Surat <span class="text-red-400">*</span></span>
@@ -27,53 +27,53 @@
           <span v-if="form.errors.asal_surat" class="text-red-400 italic">{{ form.errors.asal_surat }}</span>
         </div> -->
         <div class="flex-1 flex flex-col space-y-2">
-          <span class="text-black font-medium">Tujuan Surat <span class="text-red-400">*</span></span>
-          <input type="text" :class="{ 'rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-200': true, 'border-red-400': form.errors.tujuan_surat }" v-model="form.tujuan_surat" :disabled="form.processing">
-          <span v-if="form.errors.tujuan_surat" class="text-red-400 italic">{{ form.errors.tujuan_surat }}</span>
+          <span class="field-label">Tujuan Surat <span class="text-red-500">*</span></span>
+          <input type="text" :class="{ 'field': true, 'field-error': form.errors.tujuan_surat }" v-model="form.tujuan_surat" :disabled="form.processing">
+          <span v-if="form.errors.tujuan_surat" class="field-message">{{ form.errors.tujuan_surat }}</span>
         </div>
       </div>
 
-      <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-8">
+      <div class="flex flex-col md:flex-row space-y-5 md:space-y-0 md:space-x-6">
         <div class="flex-1 flex flex-col space-y-2">
-          <span class="text-black font-medium">No Agenda <span class="text-red-400">*</span></span>
-          <input type="text" :class="{ 'rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-200': true, 'border-red-400': form.errors.no_agenda }" v-model="form.no_agenda" :disabled="form.processing">
-          <span v-if="form.errors.no_agenda" class="text-red-400 italic">{{ form.errors.no_agenda }}</span>
+          <span class="field-label">No Agenda <span class="text-red-500">*</span></span>
+          <input type="text" :class="{ 'field': true, 'field-error': form.errors.no_agenda }" v-model="form.no_agenda" :disabled="form.processing">
+          <span v-if="form.errors.no_agenda" class="field-message">{{ form.errors.no_agenda }}</span>
         </div>
         <div class="flex-1 flex flex-col space-y-2">
-          <span class="text-black font-medium">Perihal Surat <span class="text-red-400">*</span></span>
-          <input type="text" :class="{ 'rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-200': true, 'border-red-400': form.errors.perihal_surat }" v-model="form.perihal_surat" :disabled="form.processing">
-          <span v-if="form.errors.perihal_surat" class="text-red-400 italic">{{ form.errors.perihal_surat }}</span>
+          <span class="field-label">Perihal Surat <span class="text-red-500">*</span></span>
+          <input type="text" :class="{ 'field': true, 'field-error': form.errors.perihal_surat }" v-model="form.perihal_surat" :disabled="form.processing">
+          <span v-if="form.errors.perihal_surat" class="field-message">{{ form.errors.perihal_surat }}</span>
         </div>
       </div>
 
-      <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-8">
+      <div class="flex flex-col md:flex-row space-y-5 md:space-y-0 md:space-x-6">
         <div class="flex-1 flex flex-col space-y-2">
-          <span class="text-black font-medium">Sifat<span class="text-red-400">*</span></span>
+          <span class="field-label">Sifat <span class="text-red-500">*</span></span>
           <select-search
             clearable
-            :class="{ 'rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-100': true, 'border-red-400': form.errors.sifat_surat }"
+            :class="{ 'field': true, 'field-error': form.errors.sifat_surat }"
             v-model="form.sifat_surat"
             :disabled="form.processing"
             :options="sifatOptions">
           </select-search>
-          <span v-if="form.errors.sifat_surat" class="text-red-400 italic">{{ form.errors.sifat_surat }}</span>
+          <span v-if="form.errors.sifat_surat" class="field-message">{{ form.errors.sifat_surat }}</span>
         </div>
         <div class="flex-1 flex flex-col space-y-2">
-          <span class="text-black font-medium">Jenis Surat<span class="text-red-400">*</span></span>
+          <span class="field-label">Jenis Surat <span class="text-red-500">*</span></span>
           <select-search
             clearable
-            :class="{ 'rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-100': true, 'border-red-400': form.errors.jenis_surat }"
+            :class="{ 'field': true, 'field-error': form.errors.jenis_surat }"
             v-model="form.jenis_surat"
             :disabled="form.processing"
             :options="jenisOptions">
           </select-search>
-          <span v-if="form.errors.jenis_surat" class="text-red-400 italic">{{ form.errors.jenis_surat }}</span>
+          <span v-if="form.errors.jenis_surat" class="field-message">{{ form.errors.jenis_surat }}</span>
         </div>
       </div>
-      <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-8">
+      <div class="flex flex-col md:flex-row space-y-5 md:space-y-0 md:space-x-6">
         <div class="flex-1 flex flex-col space-y-2">
-          <span class="text-black font-medium">Kategori<span class="text-red-400">*</span></span>
-          <select v-model="form.kategori_surat" :class="{ 'rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-200': true, 'border-red-400': form.errors.kategori_surat }" :disabled="form.processing">
+          <span class="field-label">Kategori <span class="text-red-500">*</span></span>
+          <select v-model="form.kategori_surat" :class="{ 'field': true, 'field-error': form.errors.kategori_surat }" :disabled="form.processing">
             <option value="" selected disabled>Kategori Surat</option>        
             <option value="Masuk">Masuk</option>
             <option value="Keluar">Keluar</option>
@@ -82,7 +82,7 @@
             <option value="Ref 1">REFERENSI 1</option> -->
           </select>
           <!-- <input type="text" :class="{ 'rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-200': true, 'border-red-400': form.errors.kategori_surat }" v-model="form.kategori_surat" :disabled="form.processing"> -->
-          <span v-if="form.errors.kategori_surat" class="text-red-400 italic">{{ form.errors.kategori_surat }}</span>
+          <span v-if="form.errors.kategori_surat" class="field-message">{{ form.errors.kategori_surat }}</span>
         </div>
         <!-- <div class="flex-1 flex flex-col space-y-2">
           <span class="text-black font-medium">Disposisi Akhir<span class="text-red-400">*</span></span>
@@ -95,14 +95,14 @@
         </div> -->
       </div>
 
-      <div class="flex flex-col space-y-4">
+      <div class="flex flex-col space-y-5">
         <div class="flex flex-col space-y-2">
-          <span class="text-black font-medium">Upload File Surat </span>
-          <input type="file" :class="{ 'rounded-md border border-black px-4 py-2 focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-200': true, 'border-red-400': form.errors.file_surat }" @change="onFileChange($event)" :disabled="form.processing">
+          <span class="field-label">Upload File Surat </span>
+          <input type="file" :class="{ 'field field-file': true, 'field-error': form.errors.file_surat }" @change="onFileChange($event)" :disabled="form.processing">
           <progress v-if="form.progress" :value="form.progress.percentage" max="100">
             {{ form.progress.percentage }}%
           </progress>
-          <span v-if="form.errors.file_surat" class="text-red-400 italic">{{ form.errors.file_surat }}</span>
+          <span v-if="form.errors.file_surat" class="field-message">{{ form.errors.file_surat }}</span>
         </div>
         <!-- <button @click="openModal">Lihat File Surat</button> -->
 
@@ -112,18 +112,18 @@
             <span class="close" @click="closeModal">&times;</span>
             <div v-if="file_path">
               <span class="text-black font-medium">File Surat yang Diunggah:</span>
-              <embed :src="`/storage/${file_path}`" width="100%" height="500px" type="application/pdf" class="border border-gray-300" />
+              <embed :src="`/storage/${file_path}`" width="100%" height="500px" type="application/pdf" class="mt-2 border border-gray-300 rounded-lg" />
             </div>
           </div>
         </div> -->
         <div v-if="pengajuan && file_path" class="mt-4">
           <div v-if="file_path.endsWith('.pdf')">
-            <span class="text-black font-medium">File yang Diunggah:</span>
-            <embed :src="file_path" width="70%" height="400px" type="application/pdf" class="border border-gray-300" />
+            <span class="field-label">File yang Diunggah:</span>
+            <embed :src="file_path" width="100%" height="520px" type="application/pdf" class="mt-2 border border-gray-300 rounded-lg" />
           </div>
           <div v-else-if="file_path.endsWith('.doc') || file_path.endsWith('.docx')">
-            <span class="text-black font-medium">File yang Diunggah:</span>
-            <iframe :src="`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(file_path)}`" width="70%" height="400px" class="border border-gray-300"></iframe>
+            <span class="field-label">File yang Diunggah:</span>
+            <iframe :src="`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(file_path)}`" width="100%" height="520px" class="mt-2 border border-gray-300 rounded-lg"></iframe>
           </div>
           <!-- <div v-else>
             <span class="text-red-500">Format file tidak didukung.</span>
@@ -136,12 +136,12 @@
           <qrcode-vue :value="qrCodeUrl" :size="150" class="mt-2" />
         </a>
       </div> -->
-      <div class="flex flex-row justify-end space-x-4">
-        <button type="button" class="py-3 px-6 text-center shadow-md rounded-md font-semibold text-white bg-gray-400 focus:outline-none focus:ring-4 focus:ring-gray-300 disabled:cursor-not-allowed" @click.prevent="form.reset();form.clearErrors()" :disabled="form.processing">
-          Back
+      <div class="flex flex-row justify-end gap-3 pt-2">
+        <button type="button" class="btn-ui btn-ghost" @click.prevent="form.reset();form.clearErrors()" :disabled="form.processing">
+          Ulang
         </button>
-        <button type="submit" class="py-3 px-6 text-center shadow-md rounded-md font-semibold text-white bg-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:cursor-not-allowed" :disabled="form.processing">
-          Save
+        <button type="submit" class="btn-ui btn-main" :disabled="form.processing">
+          Simpan
         </button>
       </div>
     </div>

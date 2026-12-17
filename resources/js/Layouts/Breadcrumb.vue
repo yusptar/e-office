@@ -1,24 +1,14 @@
 <template>
-  <div class="flex items-center text-gray-400 mr-auto">
-    <div class="flex items-center text-gray-700 mr-auto">
-      <Link :href="route('admin.dashboard.index')" class="flex items-center text-blue-700">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="w-4 h-4 mx-1 text-blue-700" viewBox="0 0 16 16">
-          <path d="M8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4.5a.5.5 0 0 0 .5-.5v-4h2v4a.5.5 0 0 0 .5.5H14a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146zM2.5 14V7.707l5.5-5.5 5.5 5.5V14H10v-4a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v4H2.5z"/>
-        </svg>
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="w-2 h-2 mx-1 text-blue-700" viewBox="0 0 16 16">
-          <path fill-rule="evenodd" d="M3.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L9.293 8 3.646 2.354a.5.5 0 0 1 0-.708z"/>
-          <path fill-rule="evenodd" d="M7.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L13.293 8 7.646 2.354a.5.5 0 0 1 0-.708z"/>
-        </svg>
-      </Link>
-      <Link v-for="(breadcrumb, idx) in breadcrumbs" :href="breadcrumb.route" :class="{ 'flex items-center': true, 'text-blue-700': idx < (breadcrumbs.length - 1) }">
-        <span>{{ breadcrumb.text }}</span>
-        <svg v-if="idx < (breadcrumbs.length - 1)" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="w-2 h-2 mx-1 text-blue-700" viewBox="0 0 16 16">
-          <path fill-rule="evenodd" d="M3.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L9.293 8 3.646 2.354a.5.5 0 0 1 0-.708z"/>
-          <path fill-rule="evenodd" d="M7.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L13.293 8 7.646 2.354a.5.5 0 0 1 0-.708z"/>
-        </svg>
-      </Link>
-    </div>
-  </div>
+  <nav class="flex flex-wrap items-center text-sm text-gray-600" aria-label="Lokasi halaman">
+    <Link :href="route('admin.dashboard.index')" class="text-blue-600 hover:text-blue-800" aria-label="Dashboard">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>
+    </Link>
+    <template v-for="(breadcrumb, idx) in breadcrumbs" :key="idx">
+      <svg xmlns="http://www.w3.org/2000/svg" class="flex-none w-4 h-4 mx-1.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+      <Link v-if="idx < (breadcrumbs.length - 1)" :href="breadcrumb.route" class="font-medium text-blue-600 hover:text-blue-800 hover:underline">{{ breadcrumb.text }}</Link>
+      <Link v-else :href="breadcrumb.route" aria-current="page">{{ breadcrumb.text }}</Link>
+    </template>
+  </nav>
 </template>
 
 <script>
@@ -36,4 +26,4 @@
       }
     }
   }
-</script>
+</script>

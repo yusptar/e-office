@@ -1,51 +1,51 @@
 <template>
   <form @submit.prevent="submit()">
-    <div class="flex flex-col space-y-4">
-      <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-8">
+    <div class="flex flex-col space-y-5">
+      <div class="flex flex-col md:flex-row space-y-5 md:space-y-0 md:space-x-6">
         <div class="flex-1 flex flex-col space-y-2">
-          <span class="text-black font-medium">Full Name <span class="text-red-400">*</span></span>
-          <input type="text" :class="{ 'rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-100': true, 'border-red-400': form.errors.nama_lengkap }" v-model="form.nama_lengkap" :disabled="form.processing">
-          <span v-if="form.errors.nama_lengkap" class="text-red-400 italic">{{ form.errors.nama_lengkap }}</span>
+          <span class="field-label">Full Name <span class="text-red-500">*</span></span>
+          <input type="text" :class="{ 'field': true, 'field-error': form.errors.nama_lengkap }" v-model="form.nama_lengkap" :disabled="form.processing">
+          <span v-if="form.errors.nama_lengkap" class="field-message">{{ form.errors.nama_lengkap }}</span>
         </div>
         <div class="flex-1 flex flex-col space-y-2">
-          <span class="text-black font-medium">Group User <span class="text-red-400">*</span></span>
+          <span class="field-label">Group User <span class="text-red-500">*</span></span>
           <select-search
             clearable
-            :class="{ 'rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-100': true, 'border-red-400': form.errors.jabatan_id }"
+            :class="{ 'field': true, 'field-error': form.errors.jabatan_id }"
             v-model="form.jabatan_id"
             :disabled="form.processing"
             :options="jabatan">
           </select-search>
-          <span v-if="form.errors.jabatan_id" class="text-red-400 italic">{{ form.errors.jabatan_id }}</span>
+          <span v-if="form.errors.jabatan_id" class="field-message">{{ form.errors.jabatan_id }}</span>
           <input type="hidden" v-model="showJabatanLabel">
         </div>
       </div>
 
-      <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-8">
+      <div class="flex flex-col md:flex-row space-y-5 md:space-y-0 md:space-x-6">
         <div class="flex-1 flex flex-col space-y-2">
-          <span class="text-black font-medium">Email Address <span class="text-red-400">*</span></span>
-          <input type="email" :class="{ 'rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-100': true, 'border-red-400': form.errors.email }" v-model="form.email" :disabled="form.processing">
-          <span v-if="form.errors.email" class="text-red-400 italic">{{ form.errors.email }}</span>
+          <span class="field-label">Email Address <span class="text-red-500">*</span></span>
+          <input type="email" :class="{ 'field': true, 'field-error': form.errors.email }" v-model="form.email" :disabled="form.processing">
+          <span v-if="form.errors.email" class="field-message">{{ form.errors.email }}</span>
         </div>
         <div class="flex-1 flex flex-col space-y-2">
-          <span class="text-black font-medium">Username <span class="text-red-400">*</span></span>
-          <input type="text" :class="{ 'rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-100': true, 'border-red-400': form.errors.username }" v-model="form.username" :disabled="form.processing">
-          <span v-if="form.errors.username" class="text-red-400 italic">{{ form.errors.username }}</span>
+          <span class="field-label">Username <span class="text-red-500">*</span></span>
+          <input type="text" :class="{ 'field': true, 'field-error': form.errors.username }" v-model="form.username" :disabled="form.processing">
+          <span v-if="form.errors.username" class="field-message">{{ form.errors.username }}</span>
         </div>
       </div>
 
-      <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-8">
+      <div class="flex flex-col md:flex-row space-y-5 md:space-y-0 md:space-x-6">
         <div class="flex-1 flex flex-col space-y-2">
-          <span class="text-black font-medium">Password <span v-if="!karyawan" class="text-red-400">*</span></span>
-          <input-password :class="{ 'rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-100': true, 'border-red-400': form.errors.password }" v-model="form.password" :disabled="form.processing" />
-          <span v-if="karyawan" class="text-black italic text-xs">Biarkan kosong jika tidak ingin merubah password user.</span>
-          <span v-if="form.errors.password" class="text-red-400 italic">{{ form.errors.password }}</span>
+          <span class="field-label">Password <span v-if="!karyawan" class="text-red-500">*</span></span>
+          <input-password :class="{ 'field': true, 'field-error': form.errors.password }" v-model="form.password" :disabled="form.processing" />
+          <span v-if="karyawan" class="text-gray-900 italic text-xs">Biarkan kosong jika tidak ingin merubah password user.</span>
+          <span v-if="form.errors.password" class="field-message">{{ form.errors.password }}</span>
         </div>
         <div class="flex-1 flex flex-col space-y-2">
-          <span class="text-black font-medium">Password Confirmation <span v-if="!karyawan" class="text-red-400">*</span></span>
-          <input-password :class="{ 'rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-100': true, 'border-red-400': form.errors.password_confirmation }" v-model="form.password_confirmation" :disabled="form.processing" />
-          <span v-if="karyawan" class="text-black italic text-xs">Biarkan kosong jika tidak ingin merubah password user.</span>
-          <span v-if="form.errors.password_confirmation" class="text-red-400 italic">{{ form.errors.password_confirmation }}</span>
+          <span class="field-label">Password Confirmation <span v-if="!karyawan" class="text-red-500">*</span></span>
+          <input-password :class="{ 'field': true, 'field-error': form.errors.password_confirmation }" v-model="form.password_confirmation" :disabled="form.processing" />
+          <span v-if="karyawan" class="text-gray-900 italic text-xs">Biarkan kosong jika tidak ingin merubah password user.</span>
+          <span v-if="form.errors.password_confirmation" class="field-message">{{ form.errors.password_confirmation }}</span>
         </div>
       </div>
 
@@ -87,39 +87,39 @@
         </div>
       </div> -->
 
-      <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-8">
+      <div class="flex flex-col md:flex-row space-y-5 md:space-y-0 md:space-x-6">
         <div class="flex-1 flex flex-col space-y-2">
-          <span class="text-black font-medium">Status <span class="text-red-400">*</span></span>
+          <span class="field-label">Status <span class="text-red-500">*</span></span>
           <select-search
             clearable
             disable-search
-            :class="{ 'rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-100': true, 'border-red-400': form.errors.status }"
+            :class="{ 'field': true, 'field-error': form.errors.status }"
             v-model="form.status"
             :disabled="form.processing"
             :options="statusOptions">
           </select-search>
-          <span v-if="form.errors.status" class="text-red-400 italic">{{ form.errors.status }}</span>
+          <span v-if="form.errors.status" class="field-message">{{ form.errors.status }}</span>
         </div>
         <div class="flex-1 flex flex-col space-y-2">
-          <span class="text-black font-medium">Unit <span class="text-red-400">*</span></span>
+          <span class="field-label">Unit <span class="text-red-500">*</span></span>
           <select-search
             clearable
-            :class="{ 'rounded-md focus:ring-1 ring-indigo-500 placeholder-gray-500 text-black disabled:cursor-not-allowed disabled:bg-gray-100': true, 'border-red-400': form.errors.ruangan }"
+            :class="{ 'field': true, 'field-error': form.errors.ruangan }"
             v-model="form.ruangan"
             :disabled="form.processing"
             :options="ruanganOptions">
           </select-search>
-          <span v-if="form.errors.ruangan" class="text-red-400 italic">{{ form.errors.ruangan }}</span>
+          <span v-if="form.errors.ruangan" class="field-message">{{ form.errors.ruangan }}</span>
           <input type="hidden" v-model="showRuanganLabel">
         </div>
       </div>
 
-      <div class="flex flex-row justify-end space-x-4">
-        <Link class="py-3 px-6 text-center shadow-md rounded-md font-semibold text-white bg-gray-400 focus:outline-none focus:ring-4 focus:ring-gray-300 disabled:cursor-not-allowed" :href="route('admin.data-master.karyawan.index')" :disabled="form.processing">
-          Back
+      <div class="flex flex-row justify-end gap-3 pt-2">
+        <Link class="btn-ui btn-ghost" :href="route('admin.data-master.karyawan.index')" :disabled="form.processing">
+          Kembali
         </Link>
-        <button type="submit" class="py-3 px-6 text-center shadow-md rounded-md font-semibold text-white bg-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:cursor-not-allowed" :disabled="form.processing">
-          Save
+        <button type="submit" class="btn-ui btn-main" :disabled="form.processing">
+          Simpan
         </button>
       </div>
     </div>
@@ -308,4 +308,4 @@
       }
     }
   }
-</script>
+</script>
