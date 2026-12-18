@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use App\Models\SuratMasuk;
+use App\Support\NotaDinasSurat;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rule;
 use Exception;
@@ -42,7 +43,10 @@ class PengajuanController extends Controller
         // ]);
         
         return Inertia::render('Admin/Surat/Pengajuan/Create', [
-            'breadcrumbs' => $this->breadcrumbs
+            'breadcrumbs' => $this->breadcrumbs,
+            'unit' => NotaDinasController::dataUnit(Auth::user()->ruangan),
+            'unitSuratB' => SuratKeluarInstansiController::dataUnit(Auth::user()->ruangan),
+            'daftarUnit' => NotaDinasSurat::daftarUnit(Auth::user()->ruangan),
         ]);
     }
 
@@ -54,7 +58,10 @@ class PengajuanController extends Controller
         ];
 
         return Inertia::render('Admin/Surat/Pengajuan/Create', [
-            'breadcrumbs' => $this->breadcrumbs
+            'breadcrumbs' => $this->breadcrumbs,
+            'unit' => NotaDinasController::dataUnit(Auth::user()->ruangan),
+            'unitSuratB' => SuratKeluarInstansiController::dataUnit(Auth::user()->ruangan),
+            'daftarUnit' => NotaDinasSurat::daftarUnit(Auth::user()->ruangan),
         ]);
     }
 
@@ -106,6 +113,10 @@ class PengajuanController extends Controller
 
     public function edit(SuratMasuk $pengajuan)
     {
+        if ($pengajuan->fileTerkunci()) {
+            return redirect()->route('admin.surat.pengajuan.create')->with('alertState', 'error')->with('alertMessage', 'Surat ini sudah disetujui kepala unit, jadi tidak bisa diubah.');
+        }
+
         $this->breadcrumbs[] = [
             'text' => 'Edit Pengajuan Surat',
             'route' => route('admin.surat.pengajuan.edit', [$pengajuan->slug])
@@ -113,13 +124,18 @@ class PengajuanController extends Controller
 
         return Inertia::render('Admin/Surat/Pengajuan/Edit', [
             'breadcrumbs' => $this->breadcrumbs,
-            'pengajuan' => $pengajuan
+            'pengajuan' => $pengajuan,
+            'daftarUnit' => NotaDinasSurat::daftarUnit($pengajuan->ruangan_val)
             
         ]);
     }
 
     public function update(Request $request, SuratMasuk $pengajuan)
     {
+        if ($pengajuan->fileTerkunci()) {
+            return redirect()->route('admin.surat.pengajuan.create')->with('alertState', 'error')->with('alertMessage', 'Surat ini sudah disetujui kepala unit, jadi tidak bisa diubah.');
+        }
+
         $request->validate($this->validationRules($pengajuan));
 
         DB::beginTransaction();
@@ -127,7 +143,8 @@ class PengajuanController extends Controller
             $pengajuan->fill($request->except([
                 'file_surat',
                 // Hanya boleh berubah lewat proses tanggapi/disposisi
-                'paraf', 'status', 'catatan_ka', 'rencana_aksi',
+                'paraf', 'status', 'catatan_ka', 'rencana_aksi', 'posisi_surat',
+                ...$pengajuan->kolomTerkunci(),
             ]));
             if ($request->hasFile('file_surat')) {
                 if ($pengajuan->file_surat) {

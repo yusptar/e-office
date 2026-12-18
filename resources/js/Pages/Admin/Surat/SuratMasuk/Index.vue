@@ -113,6 +113,7 @@
               Disposisi
             </button>
           </template>
+          <button v-else-if="row.status == 2" type="button" class="btn-ui btn-main btn-sm" @click.prevent="bukaDistribusi(row)">Distribusikan</button>
         </div>
       </template>
 
@@ -129,14 +130,18 @@
         <button v-if="currentRow.status == 0" type="button" class="btn-ui btn-main" @click.prevent="confirmResponse(currentRow)">
           Tanggapi
         </button>
-        <button v-else-if="currentRow.status == 1 && jabatanId === 4" type="button" class="btn-ui btn-main" @click.prevent="confirmWakaAccept(currentRow)">
-          Disposisi Waka
-        </button>
         <button v-else-if="currentRow.status == 1" type="button" class="btn-ui btn-main" @click.prevent="confirmAccept(currentRow)">
-          Disposisi Umum
+          Disposisi
+        </button>
+        <button v-else-if="currentRow.status == 2" type="button" class="btn-ui btn-main" @click.prevent="bukaDistribusi(currentRow)">
+          Distribusikan
         </button>
       </template>
     </file-preview>
+
+    <dialog-modal :show="modalDistribusi" max-width="2xl" persistent @close="modalDistribusi = false">
+      <distribusi-form :surat="suratDipilih" @batal="modalDistribusi = false" @selesai="selesaiDistribusi" />
+    </dialog-modal>
 
     <dialog-modal :show="showModal" max-width="lg" @close="showModal = false">
       <div class="flex flex-col items-center space-y-5 p-6 md:p-8">
@@ -161,264 +166,25 @@
       </div>
     </dialog-modal>
 
-    <dialog-modal :show="modalTanggapi" @close="modalTanggapi = false">
-      <div class="flex flex-col items-center space-y-5 p-6 md:p-8">
-        <h2 class="dialog-title">Ajukan surat ke pimpinan</h2>
-
-        <div class="w-full">
-          <label for="perihal_surat" class="block field-label">Perihal Surat</label>
-          <textarea :class="{ 'field mt-2': true, 'field-error': form.errors.perihal_surat }"  :readonly="true" v-model="form.perihal_surat" rows="3" class="h-30" disabled/>
-          <span v-if="form.errors.perihal_surat" class="field-message">{{ form.errors.perihal_surat }}</span>
-        </div>
-
-        <div class="w-full">
-          <label for="no_agenda" class="block field-label">No Agenda</label>
-          <input type="text" :class="{ 'field mt-2': true, 'field-error': form.errors.no_agenda }" :disabled="form.processing" v-model="form.no_agenda">
-          <span v-if="form.errors.no_agenda" class="field-message">{{ form.errors.no_agenda }}</span>
-        </div>
-        
-        <div class="w-full">
-          <label for="catatan_kasi_tuud" class="block field-label">Disposisi Kasi TUUD</label>
-          <textarea :class="{ 'field mt-2': true, 'field-error': form.errors.catatan_kasi_tuud }" :disabled="form.processing"  v-model="form.catatan_kasi_tuud" rows="4" class="h-40"/>
-          <span v-if="form.errors.catatan_kasi_tuud" class="field-message">{{ form.errors.catatan_kasi_tuud }}</span>
-        </div>
-
-        <div class="w-full">
-          <label for="posisi_surat" class="block field-label">Ajukan Surat Kepada</label>
-          <select v-model="form.posisi_surat" :class="{ 'field mt-2': true, 'field-error': form.errors.posisi_surat }" :disabled="form.processing">     
-            <option value="Kepala">KEPALA</option>
-            <option value="Waka">WAKIL KEPALA</option>
-          </select>
-          <span v-if="form.errors.posisi_surat" class="field-message">{{ form.errors.posisi_surat }}</span>
-        </div>
-
-        <div class="w-full">
-          <label for="sifat_surat" class="block field-label">Sifat Surat</label>
-          <select v-model="form.sifat_surat" :class="{ 'field mt-2': true, 'field-error': form.errors.sifat_surat }" :disabled="form.processing">     
-            <option value="Segera">SEGERA</option>
-            <option value="Biasa">BIASA</option>
-          </select>
-          <span v-if="form.errors.sifat_surat" class="field-message">{{ form.errors.sifat_surat }}</span>
-        </div>
-
-        <div class="w-full pt-2">
-          <div class="flex flex-row justify-end gap-3">
-            <button type="button" class="btn-ui btn-ghost" @click.prevent="modalTanggapi = false" :disabled="form.processing">
-              Batal
-            </button>
-            <button type="button" class="btn-ui btn-main" @click.prevent="responseRequest()" :disabled="form.processing">
-              Ajukan
-            </button>
-          </div>
-        </div>
-      </div>
+    <dialog-modal :show="modalTanggapi" max-width="4xl" persistent @close="modalTanggapi = false">
+      <lembar-disposisi kasi :agenda="agendaBerikutnya" :surat="suratDipilih" :form="form" @kirim="responseRequest" @batal="modalTanggapi = false" />
     </dialog-modal>
 
-    <dialog-modal :show="modalAccept" @close="modalAccept = false">
-      <div class="flex flex-col items-center space-y-5 p-6 md:p-8">
-        <!-- <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" class="w-20 h-20 fill-current text-yellow-500">
-          <path d="M70.335 30.683c-1.569-2.719-3.878-4.278-6.337-4.278s-4.764 1.556-6.333 4.274l-34.6 59.94c-1.569 2.719-1.765 5.5-.536 7.628s3.734 3.348 6.871 3.348h69.2c3.138 0 5.643-1.22 6.871-3.348s1.035-4.907-.534-7.624zm31.484 65.452c-.456.785-1.627 1.237-3.216 1.237H29.4c-1.589 0-2.76-.452-3.214-1.237s-.26-2.029.536-3.406l34.6-59.94c.794-1.375 1.769-2.163 2.676-2.163s1.886.79 2.68 2.167l34.6 59.939c.798 1.377.994 2.616.541 3.403z"/>
-          <path d="M64 78.144a2.11 2.11 0 0 0 2.111-2.111V48.24a2.111 2.111 0 0 0-4.222 0v27.793A2.11 2.11 0 0 0 64 78.144z"/>
-          <circle cx="64" cy="86.506" r="3.734"/>
-        </svg> -->
-        <h2 class="dialog-title">Disposisi surat</h2>
-
-        <div class="w-full">
-          <label for="catatan_kasi_tuud" class="block field-label">Disposisi Kasi TUUD</label>
-          <textarea :class="{ 'field mt-2': true, 'field-error': form.errors.catatan_kasi_tuud }"  :readonly="true" v-model="form.catatan_kasi_tuud" rows="3" class="h-20" disabled/>
-          <span v-if="form.errors.catatan_kasi_tuud" class="field-message">{{ form.errors.catatan_kasi_tuud }}</span>
-        </div>
-
-        <div class="w-full">
-          <span class="field-label">Diteruskan Kepada <span class="text-red-500">*</span></span>
-          <input
-            list="disposisiList"
-            v-model="form.asal_surat"
-            :class="{
-              'field mt-2': true,
-              'field-error': form.errors.asal_surat
-            }"
-            placeholder="Pilih disposisi"
-          />
-          <datalist id="disposisiList">
-            <option v-for="option in disposisiOptions" :key="option.value" :value="option.value">
-              {{ option.label }}
-            </option>
-          </datalist>
-          <span v-if="form.errors.asal_surat" class="field-message">{{ form.errors.asal_surat }}</span>
-        </div>
-
-        <div class="w-full">
-          <span class="field-label">Disposisi <span class="text-red-500">*</span></span>
-            <div class="mt-2">
-            <select-search
-              clearable
-              :class="{ 'field': true, 'field-error': form.errors.rencana_aksi }"
-              v-model="form.rencana_aksi"
-              :disabled="form.processing"
-              :options="rencanaAksiOptions">
-            </select-search>
-            </div>
-          <span v-if="form.errors.rencana_aksi" class="field-message">{{ form.errors.rencana_aksi }}</span>
-        </div>
-
-        <div class="w-full flex flex-col md:flex-row gap-5">
-          <!-- Kolom Catatan (kiri, lebih lebar) -->
-          <div class="flex-1">
-            <label for="catatan_ka" class="block field-label">Catatan</label>
-            <textarea
-              :class="{
-                'field mt-2': true,
-                'field-error': form.errors.catatan_ka  
-              }"
-              :disabled="form.processing"
-              v-model="form.catatan_ka"
-              rows="6"
-              class="h-40"
-            />
-            <span v-if="form.errors.catatan_ka" class="field-message">{{ form.errors.catatan_ka }}</span>
-          </div>
-
-          <!-- Kolom Paraf (kanan, lebih sempit) -->
-          <div class="w-full md:w-52">
-            <label class="block field-label">Paraf</label>
-            <div class="flex items-center justify-center w-full h-40 mt-2 text-center border border-gray-300 border-dashed rounded-lg bg-gray-50">
-              <div v-if="form.parafPreview" v-html="form.parafPreview"></div>
-              <span v-else class="text-gray-500">Belum diparaf</span>
-            </div>
-            <span v-if="form.errors.paraf" class="field-message">{{ form.errors.paraf }}</span>
-          </div>
-        </div>
-
-        <div class="w-full pt-2">
-          <div class="flex flex-row justify-end gap-3">
-            <button type="button" class="btn-ui btn-ghost" @click.prevent="modalAccept = false" :disabled="form.processing">
-              Batal
-            </button>
-            <button type="button" class="btn-ui btn-main" @click.prevent="acceptRequest()" :disabled="form.processing">
-              Simpan
-            </button>
-            <button
-              type="button"
-              class="btn-ui btn-soft"
-              @click.prevent="bukaParaf"
-              :disabled="form.processing"
-            >
-              Paraf
-            </button>
-          </div>
-        </div>
-      </div>
+    <dialog-modal :show="modalAccept" max-width="4xl" persistent @close="modalAccept = false">
+      <lembar-disposisi :surat="suratDipilih" :form="form" :pemaraf="pemaraf" @kirim="acceptRequest" @batal="modalAccept = false" @paraf="bukaParaf" />
     </dialog-modal>
 
-    <dialog-modal :show="modalAcceptWakarumkit" @close="modalAcceptWakarumkit = false">
-      <div class="flex flex-col items-center space-y-5 p-6 md:p-8">
-        <!-- <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" class="w-20 h-20 fill-current text-yellow-500">
-          <path d="M70.335 30.683c-1.569-2.719-3.878-4.278-6.337-4.278s-4.764 1.556-6.333 4.274l-34.6 59.94c-1.569 2.719-1.765 5.5-.536 7.628s3.734 3.348 6.871 3.348h69.2c3.138 0 5.643-1.22 6.871-3.348s1.035-4.907-.534-7.624zm31.484 65.452c-.456.785-1.627 1.237-3.216 1.237H29.4c-1.589 0-2.76-.452-3.214-1.237s-.26-2.029.536-3.406l34.6-59.94c.794-1.375 1.769-2.163 2.676-2.163s1.886.79 2.68 2.167l34.6 59.939c.798 1.377.994 2.616.541 3.403z"/>
-          <path d="M64 78.144a2.11 2.11 0 0 0 2.111-2.111V48.24a2.111 2.111 0 0 0-4.222 0v27.793A2.11 2.11 0 0 0 64 78.144z"/>
-          <circle cx="64" cy="86.506" r="3.734"/>
-        </svg> -->
-        <h2 class="dialog-title">Disposisi surat</h2>
-
-        <div class="w-full">
-          <label for="catatan_kasi_tuud" class="block field-label">Disposisi Kasi TUUD</label>
-          <textarea :class="{ 'field mt-2': true, 'field-error': form.errors.catatan_kasi_tuud }"  :readonly="true" v-model="form.catatan_kasi_tuud" rows="3" class="h-20" disabled/>
-          <span v-if="form.errors.catatan_kasi_tuud" class="field-message">{{ form.errors.catatan_kasi_tuud }}</span>
-        </div>
-
-        <div class="w-full">
-          <span class="field-label">Diteruskan Kepada <span class="text-red-500">*</span></span>
-          <input
-            list="disposisiList"
-            v-model="form.asal_surat"
-            :class="{
-              'field mt-2': true,
-              'field-error': form.errors.asal_surat
-            }"
-            placeholder="Pilih disposisi"
-          />
-          <datalist id="disposisiList">
-            <option v-for="option in disposisiOptions" :key="option.value" :value="option.value">
-              {{ option.label }}
-            </option>
-          </datalist>
-          <span v-if="form.errors.asal_surat" class="field-message">{{ form.errors.asal_surat }}</span>
-        </div>
-
-        <div class="w-full">
-          <span class="field-label">Disposisi <span class="text-red-500">*</span></span>
-            <div class="mt-2">
-            <select-search
-              clearable
-              :class="{ 'field': true, 'field-error': form.errors.rencana_aksi }"
-              v-model="form.rencana_aksi"
-              :disabled="form.processing"
-              :options="rencanaAksiOptions">
-            </select-search>
-            </div>
-          <span v-if="form.errors.rencana_aksi" class="field-message">{{ form.errors.rencana_aksi }}</span>
-        </div>
-
-        <div class="w-full flex flex-col md:flex-row gap-5">
-          <!-- Kolom Catatan (kiri, lebih lebar) -->
-          <div class="flex-1">
-            <label for="catatan_ka" class="block field-label">Catatan</label>
-            <textarea
-              :class="{
-                'field mt-2': true,
-                'field-error': form.errors.catatan_ka  
-              }"
-              :disabled="form.processing"
-              v-model="form.catatan_ka"
-              rows="6"
-              class="h-40"
-            />
-            <span v-if="form.errors.catatan_ka" class="field-message">{{ form.errors.catatan_ka }}</span>
-          </div>
-
-          <!-- Kolom Paraf (kanan, lebih sempit) -->
-          <div class="w-full md:w-52">
-            <label class="block field-label">Paraf</label>
-            <div class="flex items-center justify-center w-full h-40 mt-2 text-center border border-gray-300 border-dashed rounded-lg bg-gray-50">
-              <div v-if="form.parafPreview" v-html="form.parafPreview"></div>
-              <span v-else class="text-gray-500">Belum diparaf</span>
-            </div>
-            <span v-if="form.errors.paraf" class="field-message">{{ form.errors.paraf }}</span>
-          </div>
-        </div>
-
-        <div class="w-full pt-2">
-          <div class="flex flex-row justify-end gap-3">
-            <button type="button" class="btn-ui btn-ghost" @click.prevent="modalAcceptWakarumkit = false" :disabled="form.processing">
-              Batal
-            </button>
-            <button type="button" class="btn-ui btn-main" @click.prevent="acceptRequest()" :disabled="form.processing">
-              Simpan
-            </button>
-            <button
-              type="button"
-              class="btn-ui btn-soft"
-              @click.prevent="bukaParaf"
-              :disabled="form.processing"
-            >
-              Paraf
-            </button>
-          </div>
-        </div>
-      </div>
-    </dialog-modal>
-    
     <dialog-modal :show="showPasswordModal" max-width="md" @close="showPasswordModal = false">
       <div class="p-6">
         <h2 class="mb-4 dialog-title">Konfirmasi paraf</h2>
-        <label class="block field-label">Masukkan Password</label>
+        <label for="paraf-password" class="block field-label">Password akun Anda</label>
         <input
+          id="paraf-password"
           type="password"
           v-model="parafPassword"
-          autocomplete="off"
+          autocomplete="current-password"
           @keydown.enter.prevent="verifyParafPassword"
           class="field mt-2"
-          placeholder="Password"
         />
         <div class="mt-6 flex justify-end gap-3">
           <button @click="showPasswordModal = false" class="btn-ui btn-ghost">
@@ -443,7 +209,8 @@
   import Datatables from '@/Components/Datatable/Datatables.vue';
   import DialogModal from '@/Components/Modal/DialogModal.vue';
   import FilePreview from '@/Components/Modal/FilePreview.vue';
-  import SelectSearch from '@/Components/Select/SelectSearch.vue';
+  import DistribusiForm from '@/Components/Surat/DistribusiForm.vue';
+  import LembarDisposisi from '@/Components/Surat/LembarDisposisi.vue';
 
   export default {
     data() {
@@ -456,7 +223,7 @@
         parafPassword: '',
         parafError: '',
         parafMemeriksa: false,
-        jabatanId: Number(window.jabatanId) ,
+        pemaraf: null,
       }; 
     },
     methods: {
@@ -471,9 +238,10 @@
         this.parafMemeriksa = true;
         this.parafError = '';
         try {
-          await window.axios.post(route('admin.surat.masuk.paraf', { pengajuan: this.form.slug }), { password: this.parafPassword });
+          const { data } = await window.axios.post(route('admin.surat.masuk.paraf', { pengajuan: this.form.slug }), { password: this.parafPassword });
           this.form.clearErrors('paraf');
-          this.addParaf();
+          this.pemaraf = data;
+          this.form.paraf = 1;
           this.showPasswordModal = false;
         } catch (error) {
           const status = error.response ? error.response.status : 0;
@@ -490,11 +258,6 @@
           this.parafPassword = '';
           this.parafMemeriksa = false;
         }
-      },
-      addParaf() {
-        const parafImg = `<img src="${this.baseUrl}/img/paraf.png" alt="Paraf" style="height:65px; text-align:center;"/>`;
-        this.form.paraf = 1; 
-        this.form.parafPreview = parafImg;
       },
       openModal(row) {
         this.currentRow = row;
@@ -529,11 +292,16 @@
       Datatables,
       DialogModal,
       FilePreview,
-      SelectSearch,
+      DistribusiForm,
+      LembarDisposisi,
     },
     props: {
       breadcrumbs: {
         type: Array
+      },
+      agendaBerikutnya: {
+        type: String,
+        default: () => ''
       },
     },
     setup() {
@@ -550,77 +318,6 @@
 
         return `${day}-${month}-${year}`;
       };
-
-      const disposisiOptions = ref([
-        { value: "Pangdam / Kakes", label: "Pangdam / Kakes" },
-        { value: "Waka", label: "Waka" },
-        { value: "Ketua Komite Medik", label: "Ketua Komite Medik" },
-        { value: "SMF Gol IV", label: "SMF Gol IV" },
-        { value: "Ka SPI", label: "Ka SPI" },
-        { value: "Jangum", label: "Jangum" },
-        { value: "Jangmed", label: "Jangmed" },
-        { value: "Jangwat", label: "Jangwat" },
-        { value: "Kaur Simak", label: "Kaur Simak" },
-        { value: "Renproggar", label: "Renproggar" },
-        { value: "Paku", label: "Paku" },
-        { value: "Bendahara", label: "Bendahara" },
-        { value: "Kabid Yanmed, Keperawatan & Penunjang", label: "Kabid Yanmed, Keperawatan & Penunjang" },
-        { value: "Kabag Yanmed", label: "Kabag Yanmed" },
-        { value: "Ka Instal Kabed", label: "Ka Instal Kabed" },
-        { value: "Gadar", label: "Gadar" },
-        { value: "Rehabmed", label: "Rehabmed" },
-        { value: "Farmasi", label: "Farmasi" },
-        { value: "Kabag Keperawatan", label: "Kabag Keperawatan" },
-        { value: "Kasub Instal Watnap", label: "Kasub Instal Watnap" },
-        { value: "Kasub Instal Watlan", label: "Kasub Instal Watlan" },
-        { value: "Kabag Penunjang", label: "Kabag Penunjang" },
-        { value: "Kasi Jangdiag", label: "Kasi Jangdiag" },
-        { value: "Ka Radiologi", label: "Ka Radiologi" },
-        { value: "Ka Lab", label: "Ka Lab" },
-        { value: "Ka Lab PA", label: "Ka Lab PA" },
-        { value: "Ka SIMRS", label: "Ka SIMRS" },
-        { value: "Ka BPJS & Asuransi Lain", label: "Ka BPJS & Asuransi Lain" },
-        { value: "Komite - Komite", label: "Komite - Komite" },
-        { value: "Ka Humas, Pemasaran & Pengaduan", label: "Ka Humas, Pemasaran & Pengaduan" },
-        { value: "Ka MPP / Case Manager", label: "Ka MPP / Case Manager" },
-        { value: "Kaur Pam", label: "Kaur Pam" },
-        { value: "Kaur Pers", label: "Kaur Pers" },
-        { value: "Kaur Dal", label: "Kaur Dal" },
-        { value: "PP Konstruksi", label: "PP Konstruksi" },
-        { value: "Ka MCU", label: "Ka MCU" },
-        { value: "Onkologi Terpadu", label: "Onkologi Terpadu" },
-        { value: "Unit CSSD", label: "Unit CSSD" },
-        { value: "Unit HD", label: "Unit HD" },
-        { value: "Jantung Terpadu", label: "Jantung Terpadu" },
-        { value: "ESWL & Endoscopy", label: "ESWL & Endoscopy" },
-        { value: "Kabid Diklat Litbangkes/Komkordik", label: "Kabid Diklat Litbangkes/Komkordik" },
-        { value: "Kabag Dik", label: "Kabag Dik" },
-        { value: "Kasi Dik Dokter", label: "Kasi Dik Dokter" },
-        { value: "Kasi Nakes Lain", label: "Kasi Nakes Lain" },
-        { value: "Kabag Litbangkes", label: "Kabag Litbangkes" },
-        { value: "Kasi Lat", label: "Kasi Lat" },
-        { value: "Kasi Litbangkes", label: "Kasi Litbangkes" },
-        { value: "Ka Primkop Kartika Rumkit", label: "Ka Primkop Kartika Rumkit" },
-        { value: "Ketua Persit Anak Ranting 2", label: "Ketua Persit Anak Ranting 2" }
-      ]);
-
-
-      const rencanaAksiOptions = ref([
-        { value: "Tindak Lanjuti", label: "Tindak Lanjuti" },
-        { value: "Ajukan Saran & Pertimbangan", label: "Ajukan Saran & Pertimbangan" },
-        { value: "Sebagai Referensi", label: "Sebagai Referensi" },
-        { value: "Pedomani", label: "Pedomani" },
-        { value: "UDL" , label: "UDL" },
-        { value: "UDK", label: "UDK" },
-        { value: "Edarkan", label: "Edarkan" },
-        { value: "Pelajari dan Laporkan HalJol", label: "Pelajari dan Laporkan HalJol" },
-        { value: "Buat Laporan Lanjutan", label: "Buat Laporan Lanjutan" },
-        { value: "Monitor / Pantau Selanjutnya", label: "Monitor / Pantau Selanjutnya" },
-        { value: "Arsipkan", label: "Arsipkan" },
-        { value: "Ka Rumkit Hadir", label: "Ka Rumkit Hadir" },
-        { value: "Agar diwakili", label: "Agar diwakili" },
-        { value: "PP Konstruksi", label: "PP Konstruksi" }
-      ]);
 
       const columns = ref([
         {
@@ -761,14 +458,15 @@
         catatan_kasi_tuud: "",
         rencana_aksi: "",
         slug: "",
+        sifat_surat: "",
         paraf: null,
-        parafPreview: '',
       })
 
       const showModal = ref(false)
       const modalTanggapi = ref(false)
       const modalAccept = ref(false)
-      const modalAcceptWakarumkit = ref(false)
+      const modalDistribusi = ref(false)
+      const suratDipilih = ref({})
 
       function confirmDeleteRow(row) {
         form.value = row
@@ -776,49 +474,32 @@
       }
 
       function confirmResponse(row) {
-        form.posisi_surat = row.posisi_surat
-        form.catatan_kasi_tuud = row.catatan_kasi_tuud
-        ? `Kepada Yth. WAKA/KA, ${row.catatan_kasi_tuud}`
-        : "Kepada Yth. WAKA/KA, ";
-        form.perihal_surat = row.perihal_surat
-        form.no_agenda = row.no_agenda
-        form.sifat_surat = row.sifat_surat
-        form.slug = row.slug 
+        suratDipilih.value = row
+        form.clearErrors()
+        form.slug = row.slug
+        form.sifat_surat = row.sifat_surat || 'Biasa'
+        form.catatan_kasi_tuud = row.catatan_kasi_tuud || ''
         modalTanggapi.value = true
       }
 
       function confirmAccept(row) {
-        form.catatan_ka = row.catatan_ka || ''
-        form.catatan_kasi_tuud = row.catatan_kasi_tuud || ''
-        form.asal_surat = String(row.asal_surat || '')
-        form.rencana_aksi = String(row.rencana_aksi || '')
-        form.slug = row.slug || ''
-
+        suratDipilih.value = row
         form.clearErrors()
-        form.paraf = String(row.paraf) === "1" ? 1 : null
-        if (form.paraf) {
-          form.parafPreview = `<img src="${baseUrl}/img/paraf.png" alt="Paraf" style="height:60px;" />`
-        } else {
-          form.parafPreview = ''
-        }
+        form.slug = row.slug
+        form.posisi_surat = row.posisi_surat
+        form.catatan_ka = row.catatan_ka || ''
+        form.paraf = null
         modalAccept.value = true
       }
 
-      function confirmWakaAccept(row) {
-        form.catatan_ka = row.catatan_ka || ''
-        form.catatan_kasi_tuud = row.catatan_kasi_tuud || ''
-        form.asal_surat = String(row.asal_surat || '')
-        form.rencana_aksi = String(row.rencana_aksi || '')
-        form.slug = row.slug || ''
+      function bukaDistribusi(row) {
+        suratDipilih.value = row
+        modalDistribusi.value = true
+      }
 
-        form.clearErrors()
-        form.paraf = String(row.paraf) === "1" ? 1 : null
-        if (form.paraf) {
-          form.parafPreview = `<img src="${baseUrl}/img/paraf.png" alt="Paraf" style="height:60px;" />`
-        } else {
-          form.parafPreview = ''
-        }
-        modalAcceptWakarumkit.value = true
+      function selesaiDistribusi() {
+        modalDistribusi.value = false
+        datatables.value.getData()
       }
 
       function deleteRow() {
@@ -832,7 +513,8 @@
       }
 
       function responseRequest(){
-        form.put(route('admin.surat.masuk.tanggapi', { pengajuan: form.slug }), {
+        form.transform((data) => data).put(route('admin.surat.masuk.tanggapi', { pengajuan: form.slug }), {
+          preserveScroll: true,
           onSuccess: () => {
             form.reset()
             modalTanggapi.value = false
@@ -842,7 +524,8 @@
       }
 
       function acceptRequest(){
-        form.put(route('admin.surat.masuk.persetujuan', { pengajuan: form.slug }), {
+        form.transform((data) => data).put(route('admin.surat.masuk.persetujuan', { pengajuan: form.slug }), {
+          preserveScroll: true,
           onSuccess: () => {
             form.reset()
             modalAccept.value = false
@@ -851,17 +534,6 @@
         });
       }
 
-      
-      function acceptWakaRequest(){
-        form.put(route('admin.surat.masuk.persetujuan', { pengajuan: form.slug }), {
-          onSuccess: () => {
-            form.reset()
-            modalAcceptWakarumkit.value = false
-            datatables.value.getData()
-          }
-        });
-      }
-  
       return {
         datatables,
         columns,
@@ -869,18 +541,16 @@
         showModal,
         modalTanggapi,
         modalAccept,
-        modalAcceptWakarumkit,
+        modalDistribusi,
+        bukaDistribusi,
+        selesaiDistribusi,
+        suratDipilih,
         confirmDeleteRow,
         deleteRow,
         confirmResponse,
         responseRequest,
         confirmAccept,
         acceptRequest,
-        confirmWakaAccept,
-        acceptWakaRequest,
-        disposisiOptions,
-        rencanaAksiOptions,
-       
       }
     }
   }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\DataMaster;
 use App\Http\Controllers\Controller;
 use App\Models\Jabatan;
 use App\Models\Karyawan;
+use App\Support\NotaDinasSurat;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\DB;
@@ -60,7 +61,8 @@ class KaryawanController extends Controller
         ];
         return Inertia::render('Admin/DataMaster/Karyawan/Create', [
             'breadcrumbs' => $this->breadcrumbs,
-            'jabatan' => Jabatan::select('id AS value', 'nama_jabatan AS label', 'tipe_user AS tipe_user')->get()
+            'jabatan' => Jabatan::select('id AS value', 'nama_jabatan AS label', 'tipe_user AS tipe_user')->get(),
+            'daftarUnit' => NotaDinasSurat::daftarUnit()
         ]);
     }
 
@@ -113,7 +115,8 @@ class KaryawanController extends Controller
         return Inertia::render('Admin/DataMaster/Karyawan/Edit', [
             'breadcrumbs' => $this->breadcrumbs,
             'jabatan' => Jabatan::select('id AS value', 'nama_jabatan AS label','tipe_user AS tipe_user')->get(),
-            'karyawan' => $karyawan
+            'karyawan' => $karyawan,
+            'daftarUnit' => NotaDinasSurat::daftarUnit($karyawan->ruangan)
         ]);
     }
 
@@ -227,6 +230,20 @@ class KaryawanController extends Controller
             'jabatan_id' => 'required|exists:App\Models\Jabatan,id',
             'status' => 'required|boolean',
             'ruangan' => 'required',
+            'is_kepala_unit' => [
+                'boolean',
+                function ($attribute, $value, $fail) use ($karyawan) {
+                    $lain = $value ? Karyawan::where('is_kepala_unit', true)->where('status', true)
+                        ->where('ruangan', request('ruangan'))
+                        ->when($karyawan, fn ($q) => $q->where('id', '!=', $karyawan->id))->first() : null;
+                    if ($lain) {
+                        $fail("Kepala unit ini sudah diisi {$lain->nama_lengkap}. Lepas dulu dari akun itu.");
+                    }
+                },
+            ],
+            'nama_unit_kop' => 'nullable|required_if:is_kepala_unit,true,1|string|max:255',
+            'jabatan_ttd' => 'nullable|required_if:is_kepala_unit,true,1|string|max:255',
+            'pangkat_nrp' => 'nullable|required_if:is_kepala_unit,true,1|string|max:255',
         ];
     }
 }

@@ -8,10 +8,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use App\Models\SuratMasuk;
+use App\Support\NotaDinasSurat;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -22,6 +25,9 @@ class SuratMasukController extends Controller
     private const PARAF_MAKS_PERCOBAAN = 5;
     private const PARAF_KUNCI_DETIK = 300;
     private const PARAF_BERLAKU_MENIT = 10;
+
+    /** Posisi surat => ID role yang boleh memaraf. */
+    private const PEJABAT_PARAF = ['Kepala' => 3, 'Waka' => 4];
 
     private $breadcrumbs;
     /**
@@ -50,6 +56,7 @@ class SuratMasukController extends Controller
         $pengajuan = SuratMasuk::all();  
         return Inertia::render('Admin/Surat/SuratMasuk/Index', [
             'breadcrumbs' => $this->breadcrumbs,
+            'agendaBerikutnya' => $this->agendaBerikutnya(),
             'pengajuan' => $pengajuan,
         ]);
     }
@@ -126,6 +133,10 @@ class SuratMasukController extends Controller
 
     public function update(Request $request, SuratMasuk $pengajuan)
     {
+        if ($request->hasFile('file_surat') && $pengajuan->fileTerkunci()) {
+            return redirect()->back()->with('alertState', 'error')->with('alertMessage', 'Surat ini sudah ditandatangani secara elektronik, jadi filenya tidak bisa diganti.');
+        }
+
         $request->validate($this->validationRules($pengajuan));
 
         DB::beginTransaction();
@@ -133,7 +144,8 @@ class SuratMasukController extends Controller
             $pengajuan->fill($request->except([
                 'file_surat',
                 // Hanya boleh berubah lewat proses tanggapi/disposisi
-                'paraf', 'status', 'catatan_ka', 'rencana_aksi',
+                'paraf', 'status', 'catatan_ka', 'rencana_aksi', 'posisi_surat',
+                ...$pengajuan->kolomTerkunci(),
             ]));
             if ($request->hasFile('file_surat')) {
                 if ($pengajuan->file_surat) {
@@ -153,19 +165,64 @@ class SuratMasukController extends Controller
         }
     }
 
+    /**
+     * Nomor agenda berikutnya, misalnya Agenda/3091/XII/2026. Urut per tahun.
+     * Surat yang sudah dihapus tetap dihitung supaya nomornya tidak terpakai dua kali.
+     */
+    private function agendaBerikutnya($kunci = false)
+    {
+        $sekarang = Carbon::now();
+        [$tahunMulai, $mulai] = array_pad(explode(':', (string) config('services.agenda.mulai')), 2, 1);
+        $urut = (int) $tahunMulai === $sekarang->year ? max(1, (int) $mulai) : 1;
+
+        $dipakai = SuratMasuk::withTrashed()->whereYear('created_at', $sekarang->year)->whereNotNull('no_agenda')
+            ->when($kunci, fn ($q) => $q->lockForUpdate())
+            ->pluck('no_agenda');
+        foreach ($dipakai as $agenda) {
+            if (preg_match('~^\s*agenda\s*/\s*(\d{1,6})\s*/~i', $agenda, $cocok)) {
+                $urut = max($urut, (int) $cocok[1] + 1);
+            }
+        }
+        $romawi = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+
+        return sprintf('Agenda/%d/%s/%d', $urut, $romawi[$sekarang->month - 1], $sekarang->year);
+    }
+
     public function tanggapi(Request $request, SuratMasuk $pengajuan)
     {
+        $request->validate([
+            'sifat_surat' => 'required|in:Biasa,Segera',
+            'catatan_kasi_tuud' => 'required|string|max:1000',
+        ], [], [
+            'sifat_surat' => 'sifat surat',
+            'catatan_kasi_tuud' => 'saran Kasi TUUD',
+        ]);
+
+        if (! in_array((string) $pengajuan->status, ['', '0'], true)) {
+            return redirect()->route('admin.surat.masuk.index')->with('alertState', 'error')->with('alertMessage', 'Surat ini sudah diajukan ke pimpinan.');
+        }
+
         DB::beginTransaction();
         try {
+            // Nomor diberikan server. Surat yang sudah punya nomor tetap memakai nomornya.
+            $agenda = $pengajuan->no_agenda ?: $this->agendaBerikutnya(true);
             $pengajuan->update([
                 'status' => '1',
-                'posisi_surat' => $request->posisi_surat,
+                // Selalu lewat Waka dulu, baru Karumkit
+                'posisi_surat' => 'Waka',
                 'catatan_kasi_tuud' => $request->catatan_kasi_tuud,
-                'no_agenda' => $request->no_agenda
+                'no_agenda' => $agenda,
+                'sifat_surat' => $request->sifat_surat,
             ]);
 
+            // Untuk cap "Telah diteliti oleh"
+            $pengajuan->forceFill(['tuud_nama' => Auth::user()->nama_lengkap, 'tuud_pada' => Carbon::now()])->save();
+            if ($suratB = $pengajuan->suratKeluarInstansi) {
+                $suratB->update(['kasi_tuud_nama' => Auth::user()->nama_lengkap, 'kasi_tuud_pada' => Carbon::now()]);
+            }
+
             DB::commit();
-            return redirect()->route('admin.surat.masuk.index')->with('alertState', 'success')->with('alertMessage', 'Status surat berhasil diajukan.');
+            return redirect()->route('admin.surat.masuk.index')->with('alertState', 'success')->with('alertMessage', "Surat berhasil diajukan ke Waka dengan nomor {$agenda}.");
         } catch (Exception $e) {
             DB::rollback();
             return redirect()->back()->withInput()->with('alertState', 'error')->with('alertMessage', 'Terjadi Kesalahan: ' . $e->getMessage());
@@ -173,14 +230,20 @@ class SuratMasukController extends Controller
     }
 
     /**
-     * Periksa password paraf. Kalau benar, pengguna ini boleh membubuhkan
-     * paraf pada surat ini saja selama beberapa menit ke depan.
+     * Periksa password akun pejabat yang dituju surat ini. Kalau benar, ia boleh
+     * membubuhkan paraf pada surat ini saja selama beberapa menit ke depan.
      */
     public function verifikasiParaf(Request $request, SuratMasuk $pengajuan)
     {
         $request->validate(['password' => 'required|string|max:255']);
+        $user = Auth::user();
+        if (! $this->bolehParaf($pengajuan)) {
+            throw ValidationException::withMessages([
+                'password' => 'Hanya ' . $this->namaPejabat($pengajuan) . ' yang bisa memaraf surat ini, lewat akunnya sendiri.',
+            ]);
+        }
 
-        $kunci = 'paraf:' . Auth::id();
+        $kunci = 'paraf:' . $user->id;
         if (RateLimiter::tooManyAttempts($kunci, self::PARAF_MAKS_PERCOBAAN)) {
             $menit = (int) ceil(RateLimiter::availableIn($kunci) / 60);
             throw ValidationException::withMessages([
@@ -188,17 +251,10 @@ class SuratMasukController extends Controller
             ]);
         }
 
-        $benar = (string) config('services.paraf.password');
-        if ($benar === '') {
-            throw ValidationException::withMessages([
-                'password' => 'Password paraf belum diatur di server. Hubungi admin.',
-            ]);
-        }
-
-        if (! hash_equals($benar, $request->input('password'))) {
+        if (! Hash::check($request->input('password'), $user->password)) {
             RateLimiter::hit($kunci, self::PARAF_KUNCI_DETIK);
-            Log::warning('Password paraf salah', ['user_id' => Auth::id(), 'surat_id' => $pengajuan->id, 'ip' => $request->ip()]);
-            throw ValidationException::withMessages(['password' => 'Password salah.']);
+            Log::warning('Password paraf salah', ['user_id' => $user->id, 'surat_id' => $pengajuan->id, 'ip' => $request->ip()]);
+            throw ValidationException::withMessages(['password' => 'Password salah. Gunakan password yang Anda pakai untuk login.']);
         }
 
         RateLimiter::clear($kunci);
@@ -207,7 +263,44 @@ class SuratMasukController extends Controller
             Carbon::now()->addMinutes(self::PARAF_BERLAKU_MENIT)->timestamp
         );
 
-        return response()->json(['ok' => true]);
+        return response()->json(['nama' => $user->nama_lengkap, 'pangkat' => $user->pangkat_nrp]);
+    }
+
+    private function bolehParaf(SuratMasuk $pengajuan)
+    {
+        $role = self::PEJABAT_PARAF[$pengajuan->posisi_surat] ?? null;
+
+        return $role !== null && (int) Auth::user()->jabatan_id === $role;
+    }
+
+    private function namaPejabat(SuratMasuk $pengajuan)
+    {
+        return $pengajuan->posisi_surat === 'Waka' ? 'Wakarumkit' : 'Karumkit';
+    }
+
+    /** Halaman publik yang dibuka dari QR paraf. */
+    public function verifikasi($kode)
+    {
+        $surat = SuratMasuk::where('paraf_kode', $kode)->where('paraf', 1)->first();
+        $pemaraf = $surat ? ['nama' => $surat->paraf_nama, 'jabatan' => $surat->paraf_jabatan, 'pada' => $surat->paraf_pada] : null;
+        if (! $surat && ($surat = SuratMasuk::where('waka_kode', $kode)->first())) {
+            $pemaraf = ['pada' => Carbon::parse($surat->waka['pada'])] + $surat->waka;
+        }
+
+        return Inertia::render('Admin/Surat/NotaDinas/Verifikasi', [
+            'surat' => $surat ? [
+                'aksi' => 'Diparaf secara elektronik oleh',
+                'no_surat' => $surat->no_surat,
+                'tanggal' => $surat->tanggal_surat ? NotaDinasSurat::tanggal(Carbon::parse($surat->tanggal_surat)) : '-',
+                'perihal' => str_replace('*', '', (string) $surat->perihal_surat),
+                'nama_unit' => $surat->ruangan_val ?: '-',
+                'ttd_nama' => $pemaraf['nama'],
+                'ttd_jabatan' => $pemaraf['jabatan'],
+                'ttd_pada' => NotaDinasSurat::tanggal($pemaraf['pada']) . ' pukul ' . $pemaraf['pada']->format('H.i'),
+                'keterangan' => 'Paraf disposisi dibubuhkan melalui E-Office',
+                'dibatalkan' => false,
+            ] : null,
+        ]);
     }
 
     private function kunciIzinParaf(SuratMasuk $pengajuan)
@@ -217,32 +310,118 @@ class SuratMasukController extends Controller
 
     public function persetujuan(Request $request, SuratMasuk $pengajuan)
     {
+        // Waka boleh hanya memberi saran, tanpa memilih tujuan dan tindakan
+        $wajib = $pengajuan->posisi_surat === 'Waka' ? 'nullable' : 'required';
+        $request->validate([
+            'asal_surat' => $wajib . '|string|max:255',
+            'rencana_aksi' => $wajib . '|string|max:255',
+            'catatan_ka' => 'nullable|string|max:1000',
+            'posisi_surat' => 'required|in:Kepala,Waka',
+        ], [
+            'asal_surat.required' => 'Pilih minimal satu tujuan.',
+            'asal_surat.max' => 'Tujuan yang dipilih terlalu banyak. Pilih kepala bagiannya saja.',
+            'rencana_aksi.required' => 'Pilih minimal satu tindakan.',
+            'rencana_aksi.max' => 'Tindakan yang dipilih terlalu banyak.',
+        ], ['catatan_ka' => 'disposisi']);
+
         // Paraf hanya sah kalau passwordnya sudah diperiksa server (verifikasiParaf).
-        $sudahDiparaf = (string) $pengajuan->paraf === '1';
         $mintaParaf = (string) $request->paraf === '1';
+        if (! $mintaParaf) {
+            throw ValidationException::withMessages(['paraf' => 'Bubuhkan paraf dulu sebelum menyimpan.']);
+        }
         $izinBerlakuSampai = (int) $request->session()->get($this->kunciIzinParaf($pengajuan), 0);
 
-        if ($mintaParaf && ! $sudahDiparaf && $izinBerlakuSampai < Carbon::now()->timestamp) {
+        if ($mintaParaf && (! $this->bolehParaf($pengajuan) || $izinBerlakuSampai < Carbon::now()->timestamp)) {
             throw ValidationException::withMessages([
                 'paraf' => 'Paraf belum dikonfirmasi atau sudah kedaluwarsa. Klik Paraf dan masukkan password lagi.',
             ]);
         }
 
+        $berkasBaru = $berkasLama = null;
         DB::beginTransaction();
         try {
-            $pengajuan->update([
-                'status' => '2',
-                'catatan_ka' => $request->catatan_ka,
-                'asal_surat' => $request->asal_surat,
-                'rencana_aksi' => $request->rencana_aksi,
-                'paraf' => ($mintaParaf || $sudahDiparaf) ? 1 : null
-            ]);
+            // Dibaca ulang dan dikunci supaya klik dua kali tidak melompati satu tahap
+            $surat = SuratMasuk::whereKey($pengajuan->id)->lockForUpdate()->firstOrFail();
+            if ((string) $surat->status !== '1' || $surat->posisi_surat !== $request->posisi_surat) {
+                DB::rollback();
+
+                return redirect()->route('admin.surat.masuk.index')->with('alertState', 'error')->with('alertMessage', 'Surat ini sudah berpindah tahap, jadi tidak bisa disimpan dari sini.');
+            }
+
+            if ($surat->posisi_surat === 'Kepala' && ! $surat->waka) {
+                DB::rollback();
+
+                return redirect()->route('admin.surat.masuk.index')->with('alertState', 'error')->with('alertMessage', 'Surat ini belum melalui Waka, jadi belum bisa didisposisi Karumkit.');
+            }
+
+            $user = Auth::user();
+            $kode = $mintaParaf ? Str::random(24) : null;
+            if ($surat->posisi_surat === 'Waka') {
+                // Waka memberi saran, lalu surat naik ke Karumkit
+                $surat->forceFill([
+                    'posisi_surat' => 'Kepala',
+                    'waka_kode' => $kode,
+                    'waka' => [
+                        // asal_surat akan ditimpa tujuan disposisi, jadi pengirimnya disimpan di sini
+                        'terima_dari' => $surat->asal_surat ?: $surat->ruangan_val,
+                        'saran' => $request->catatan_ka,
+                        'tujuan' => $request->asal_surat,
+                        'tindakan' => $request->rencana_aksi,
+                        'oleh' => $user->id,
+                        'nama' => $user->nama_lengkap,
+                        'pangkat' => $user->pangkat_nrp,
+                        'jabatan' => $user->jabatan_ttd ?: 'Wakarumkit',
+                        'pada' => Carbon::now()->toIso8601String(),
+                    ],
+                ]);
+                $pesan = 'Saran tersimpan. Surat diteruskan ke Karumkit.';
+            } else {
+                $surat->forceFill([
+                    'status' => '2',
+                    'catatan_ka' => $request->catatan_ka,
+                    'asal_surat' => $request->asal_surat,
+                    'rencana_aksi' => $request->rencana_aksi,
+                ]);
+                if ($mintaParaf) {
+                    $surat->forceFill([
+                        'paraf' => 1,
+                        'paraf_oleh' => $user->id,
+                        'paraf_nama' => $user->nama_lengkap,
+                        'paraf_pangkat' => $user->pangkat_nrp,
+                        'paraf_jabatan' => $user->jabatan_ttd ?: 'Karumkit',
+                        'paraf_pada' => Carbon::now(),
+                        'paraf_kode' => $kode,
+                    ]);
+                }
+                $pesan = 'Disposisi tersimpan. Surat diteruskan ke TUUD untuk didistribusikan.';
+            }
+            $surat->save();
+
+            // Pada Surat B, paraf Karumkit sekaligus TTE suratnya: file diganti dengan yang sudah ber-QR
+            $suratB = (string) $surat->status === '2' ? $surat->suratKeluarInstansi : null;
+            if ($suratB) {
+                $suratB->setRelation('suratMasuk', $surat);
+                $pembuat = app(SuratKeluarInstansiController::class);
+                $berkasBaru = $pembuat->namaBerkas($suratB);
+                if (! Storage::disk('public')->put($berkasBaru, $pembuat->pdf($suratB))) {
+                    throw new Exception('File PDF tidak bisa disimpan. Periksa izin folder storage.');
+                }
+                $berkasLama = $surat->file_surat;
+                $surat->forceFill(['file_surat' => $berkasBaru])->save();
+                $pesan = 'TTE dan disposisi tersimpan. Surat diteruskan ke TUUD untuk didistribusikan.';
+            }
 
             DB::commit();
+            if ($berkasLama) {
+                Storage::disk('public')->delete($berkasLama);
+            }
             $request->session()->forget($this->kunciIzinParaf($pengajuan));
-            return redirect()->route('admin.surat.masuk.index')->with('alertState', 'success')->with('alertMessage', 'Surat berhasil diterima.');
+            return redirect()->route('admin.surat.masuk.index')->with('alertState', 'success')->with('alertMessage', $pesan);
         } catch (Exception $e) {
             DB::rollback();
+            if ($berkasBaru) {
+                Storage::disk('public')->delete($berkasBaru);
+            }
             return redirect()->back()->withInput()->with('alertState', 'error')->with('alertMessage', 'Terjadi Kesalahan: ' . $e->getMessage());
         }
     }
@@ -276,18 +455,24 @@ class SuratMasukController extends Controller
             ->filter($request->all());
     
             if (auth()->user()->jabatan_id == 3) {
-                $query->where('status', '1')->where('posisi_surat', 'Kepala');
+                // Karumkit hanya menerima surat yang sudah diberi saran Waka
+                $query->where('status', '1')->where('posisi_surat', 'Kepala')->whereNotNull('waka');
             } elseif (auth()->user()->jabatan_id == 4) {
                 $query->where('status', '1')->where('posisi_surat', 'Waka');
-            } elseif (auth()->user()->jabatan_id == 16) {
-                $query->whereIn('status', ['0']);
-            } elseif (auth()->user()->jabatan_id == 2) {
-                $query->whereIn('status', ['0', '1']);
             } else {
-                $query->where('status', '0');
+                // TUUD: surat baru, dan surat yang sudah diparaf Karumkit tetapi belum didistribusikan
+                $baru = auth()->user()->jabatan_id == 2 ? ['0', '1'] : ['0'];
+                $query->where(function ($q) use ($baru) {
+                    $q->whereIn('status', $baru)->orWhere(function ($siap) {
+                        $siap->where('status', '2')->where('paraf', 1)->whereNotNull('waka')->whereDoesntHave('distribusi');
+                    });
+                });
             }
-            
-        return response()->json($query->paginateFilter());
+
+        $data = $query->paginateFilter();
+        SuratMasuk::sertakanDiteliti($data->getCollection());
+
+        return response()->json($data);
     }
     
 

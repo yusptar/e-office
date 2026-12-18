@@ -15,6 +15,7 @@
       :action-uri="route('admin.data-master.karyawan.update', [karyawan.slug])"
       :karyawan="karyawan"
       :jabatan="jabatan"
+      :daftar-unit="daftarUnit"
      />
 
   </admin-layout>
@@ -37,6 +38,10 @@
     props: {
       breadcrumbs: {
         type: Array
+      },
+      daftarUnit: {
+        type: Array,
+        default: () => []
       },
       jabatan: {
         type: Array,

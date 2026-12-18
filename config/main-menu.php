@@ -54,6 +54,46 @@ return [
     //   ]
     // ],
     [
+      'uniqid' => 'menuNotaDinas',
+      'type' => 'menu',
+      'text' => 'Nota Dinas',
+      'route' => 'admin.surat.nota-dinas.index',
+      'access' => 'module.surat.pengajuan.index',
+      'active' => false,
+      'open' => false,
+      'children' => null
+    ],
+    [
+      'uniqid' => 'menuSuratKeluarInstansi',
+      'type' => 'menu',
+      'text' => 'Surat Keluar Instansi',
+      'route' => 'admin.surat.surat-keluar-instansi.index',
+      'access' => 'module.surat.pengajuan.index',
+      'active' => false,
+      'open' => false,
+      'children' => null
+    ],
+    [
+      'uniqid' => 'menuSuratUnggahan',
+      'type' => 'menu',
+      'text' => 'Sprin dan Surat Lainnya',
+      'route' => 'admin.surat.unggahan.index',
+      'access' => 'module.surat.pengajuan.index',
+      'active' => false,
+      'open' => false,
+      'children' => null
+    ],
+    [
+      'uniqid' => 'menuSuratDiterima',
+      'type' => 'menu',
+      'text' => 'Surat Diterima',
+      'route' => 'admin.surat.diterima.index',
+      'access' => 'module.surat.pengajuan.index',
+      'active' => false,
+      'open' => false,
+      'children' => null
+    ],
+    [
       'uniqid' => 'menuKelolaSurat',
       'type' => 'menu',
       'text' => 'Surat Masuk',
@@ -182,4 +222,4 @@ return [
       ]
     ],
   ]
-];
+];

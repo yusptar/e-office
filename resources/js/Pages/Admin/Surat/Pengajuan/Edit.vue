@@ -15,6 +15,7 @@
         :action-uri="route('admin.surat.pengajuan.update', [pengajuan.slug])"
         :pengajuan="pengajuan"
         :user-access="userAccess"
+        :daftar-unit="daftarUnit"
        />
   
     </admin-layout>
@@ -37,6 +38,10 @@
       props: {
         breadcrumbs: {
           type: Array
+        },
+        daftarUnit: {
+          type: Array,
+          default: () => []
         },
         userAccess: {
           type: Array,

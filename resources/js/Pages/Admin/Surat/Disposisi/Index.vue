@@ -104,7 +104,10 @@
       <template #table.cell.content.Status="{ row }">
         <div class="flex flex-row space-x-2">
           <template v-if="row.status == 2">
-            <span class="badge badge-green">Disetujui</span>
+            <div>
+              <span class="badge badge-green">Disetujui</span>
+              <p v-if="row.waka && row.paraf == 1" class="mt-1 text-gray-600">{{ row.distribusi.length ? `Didistribusikan ke ${row.distribusi.length} unit` : 'Menunggu distribusi TUUD' }}</p>
+            </div>
           </template>
           <template v-else-if="row.status == 1">
             <span class="badge badge-blue">Proses</span>
@@ -141,22 +144,16 @@
     </datatables>
 
     <file-preview :show="showModalFile" :file="currentRow ? currentRow.file_surat : ''" @close="closeModal">
-      <div class="flex flex-col gap-5 px-6 py-5 bg-white border border-gray-200 rounded-lg md:flex-row md:items-end">
-        <dl class="grid flex-1 gap-x-6 gap-y-2" style="grid-template-columns: max-content minmax(0, 1fr);">
-          <dt class="text-gray-600">Nomor surat</dt>
-          <dd class="font-medium text-gray-900">{{ currentRow.no_surat }}</dd>
-          <dt class="text-gray-600">Tanggal surat</dt>
-          <dd class="font-medium text-gray-900">{{ formatTanggal(currentRow.tanggal_surat) }}</dd>
-          <dt class="text-gray-600">Perihal</dt>
-          <dd class="font-medium text-gray-900">{{ currentRow.perihal_surat }}</dd>
-          <dt class="text-gray-600">Rencana aksi</dt>
-          <dd class="font-medium text-gray-900">{{ currentRow.rencana_aksi }}</dd>
-          <dt class="text-gray-600">Disposisi Karumkit</dt>
-          <dd class="font-medium text-gray-900">{{ currentRow.catatan_ka }}</dd>
-        </dl>
-        <img v-if="currentRow.paraf == 1" :src="`${baseUrl}/img/paraf.png`" alt="Paraf" class="w-auto h-16" />
-      </div>
+      <ringkasan-disposisi :surat="currentRow" />
+      <template v-if="currentRow && currentRow.paraf == 1 && currentRow.waka" #footer>
+        <cetak-surat :surat="currentRow" />
+        <button v-if="bisaDistribusi" type="button" class="btn-ui btn-main" @click="modalDistribusi = true">{{ currentRow.distribusi.length ? 'Ubah distribusi' : 'Distribusikan' }}</button>
+      </template>
     </file-preview>
+
+    <dialog-modal :show="modalDistribusi" max-width="2xl" persistent @close="modalDistribusi = false">
+      <distribusi-form :surat="currentRow" @batal="modalDistribusi = false" @selesai="selesaiDistribusi" />
+    </dialog-modal>
 
     <dialog-modal :show="showModal" max-width="lg" @close="showModal = false">
       <div class="flex flex-col items-center space-y-5 p-6 md:p-8">
@@ -192,6 +189,9 @@
   import DialogModal from '@/Components/Modal/DialogModal.vue';
   import FilePreview from '@/Components/Modal/FilePreview.vue';
   import QrcodeVue from 'qrcode.vue';
+  import CetakSurat from '@/Components/Surat/CetakSurat.vue';
+  import DistribusiForm from '@/Components/Surat/DistribusiForm.vue';
+  import RingkasanDisposisi from '@/Components/Surat/RingkasanDisposisi.vue';
 
   export default {
     components: {
@@ -201,11 +201,26 @@
       return {
         showModalFile: false,
         currentRow: null,
+        modalDistribusi: false,
         isPdf: false,
         baseUrl: `${baseUrl}`,
       };
     },
+    computed: {
+      // Server memeriksa ulang hak ini
+      bisaDistribusi() {
+        const r = this.currentRow;
+        const akun = this.$page.props.currentUser;
+        return !!r && r.status == 2 && r.paraf == 1 && !!r.waka && ![3, 4].includes(Number(akun.jabatan_id))
+          && this.hasAccess('module.surat.masuk.edit', akun.jabatan.hak_akses);
+      },
+    },
     methods: {
+      selesaiDistribusi() {
+        this.modalDistribusi = false;
+        this.closeModal();
+        this.datatables.getData();
+      },
       openModal(row) {
         this.currentRow = row;
         this.isPdf = row.file_surat.endsWith('.pdf');
@@ -239,6 +254,9 @@
       Datatables,
       DialogModal,
       FilePreview,
+      CetakSurat,
+      DistribusiForm,
+      RingkasanDisposisi,
     },
     props: {
       breadcrumbs: {

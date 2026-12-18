@@ -2,7 +2,7 @@
   <form @submit.prevent="submit()">
     <div class="flex flex-col space-y-5">
       <div class="flex flex-col md:flex-row space-y-5 md:space-y-0 md:space-x-6">
-        <div class="flex-1 flex flex-col space-y-2">
+        <div v-if="!jenisTerpilih" class="flex-1 flex flex-col space-y-2">
           <span class="field-label">Jenis Surat <span class="text-red-500">*</span></span>
           <select-search
             clearable
@@ -177,6 +177,15 @@ export default {
       type: Object,
       default: null,
     },
+    // Diisi kalau jenis surat sudah dipilih di halaman sebelumnya
+    jenisTerpilih: {
+      type: String,
+      default: '',
+    },
+    daftarUnit: {
+      type: Array,
+      default: () => [],
+    },
     sertifikasi: {
       type: Object,
       default: null,
@@ -190,7 +199,7 @@ export default {
       no_agenda: '',
       perihal_surat: '',
       sifat_surat: '',
-      jenis_surat: '',
+      jenis_surat: props.jenisTerpilih,
       kategori_surat: '',
       // posisi_surat: '',
       file_surat: '',
@@ -259,55 +268,7 @@ export default {
         { value: "Nota Dinas", label: "NOTA DINAS" },
     ]);
 
-    const ruanganOptions = ref([
-        { label: 'Komite Medik', value: 'Komite Medik' },
-        { label: 'Komite Keperawatan', value: 'Komite Keperawatan' },
-        { label: 'SPI', value: 'SPI' },
-        { label: 'Siyanmed', value: 'Siyanmed' },
-        { label: 'Sijangum', value: 'Sijangum' },
-        { label: 'Simak', value: 'Simak' },
-        { label: 'Sijangmed', value: 'Sijangmed' },
-        { label: 'UKPBJ', value: 'UKPBJ' },
-        { label: 'Siren', value: 'Siren' },
-        { label: 'Situud', value: 'Situud' },
-        { label: 'Urpam', value: 'Urpam' },
-        { label: 'Urpers', value: 'Urpers' },
-        { label: 'Urdal', value: 'Urdal' },
-        { label: 'Ajudan', value: 'Ajudan' },
-        { label: 'Pengemudi', value: 'Pengemudi' },
-        { label: 'Teknik', value: 'Teknik' },
-        { label: 'Juru Bayar', value: 'Juru Bayar' },
-        { label: 'Urinfokes', value: 'Urinfokes' },
-        { label: 'Unit Rikkes', value: 'Unit Rikkes' },
-        { label: 'Dik & Litbangkes', value: 'Dik & Litbangkes' },
-        { label: 'Paku', value: 'Paku' },
-        { label: 'ITSK', value: 'ITSK' },
-        { label: 'Kabid Umum dan Keuangan', value: 'Kabid Umum dan Keuangan' },
-        { label: 'Unit K3', value: 'Unit K3' },
-        { label: 'Humas & Pemasaran', value: 'Humas & Pemasaran' },
-        { label: 'PPK1', value: 'PPK1' },
-        { label: 'PPI', value: 'PPI' },
-        { label: 'Koperasi', value: 'Koperasi' },
-        { label: 'Unit SIMRS', value: 'SIMRS' },
-        { label: 'Komite Mutu', value: 'Komite Mutu' },
-        { label: 'Instalwatlan', value: 'Instalwatlan' },
-        { label: 'Instalwatnap', value: 'Instalwatnap' },
-        { label: 'IGD', value: 'IGD' },
-        { label: 'Instalkabed', value: 'Instalkabed' },
-        { label: 'OK Sentral', value: 'OK Sentral' },
-        { label: 'OK Gyn', value: 'OK Gyn' },
-        { label: 'Endoscopy & Brochoscopy', value: 'EndoscopyBrochoscopy' },
-        { label: 'CSSD', value: 'CSSD' },
-        { label: 'Cathlab', value: 'Cathlab' },
-        { label: 'Instalrehabmed', value: 'Instalrehabmed' },
-        { label: 'Radiologi', value: 'Radiologi' },
-        { label: 'Radioterapi', value: 'Radioterapi' },
-        { label: 'Laboratorium', value: 'Laboratorium' },
-        { label: 'Patologi Anatomi', value: 'PatologiAnatomi' },
-        { label: 'Instalfarmasi', value: 'Instalfarmasi' },
-        { label: 'Gudang Farmasi', value: 'GudangFarmasi' },
-        { label: 'Instaljangwat', value: 'Instaljangwat' }
-      ]);
+    const ruanganOptions = ref(props.daftarUnit.map((unit) => ({ label: unit, value: unit })));
 
     const file_path = ref('');
     const qrCodeUrl = ref('');

@@ -45,7 +45,7 @@
           type: String,
           default: () => '2xl',
           validator(value) {
-            return ['sm', 'md', 'lg', 'xl', '2xl'].includes(value);
+            return ['sm', 'md', 'lg', 'xl', '2xl', '4xl'].includes(value);
           }
         },
         persistent: {
@@ -95,6 +95,7 @@
           'lg': 'sm:max-w-lg',
           'xl': 'sm:max-w-xl',
           '2xl': 'sm:max-w-2xl',
+          '4xl': 'sm:max-w-4xl',
         }[this.maxWidth]
       }
     }

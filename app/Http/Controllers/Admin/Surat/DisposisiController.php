@@ -115,6 +115,10 @@ class DisposisiController extends Controller
 
     public function update(Request $request, SuratMasuk $pengajuan)
     {
+        if ($request->hasFile('file_surat') && $pengajuan->fileTerkunci()) {
+            return redirect()->back()->with('alertState', 'error')->with('alertMessage', 'Surat ini sudah ditandatangani secara elektronik, jadi filenya tidak bisa diganti.');
+        }
+
         $request->validate($this->validationRules($pengajuan));
 
         DB::beginTransaction();
@@ -122,7 +126,8 @@ class DisposisiController extends Controller
             $pengajuan->fill($request->except([
                 'file_surat',
                 // Hanya boleh berubah lewat proses tanggapi/disposisi
-                'paraf', 'status', 'catatan_ka', 'rencana_aksi',
+                'paraf', 'status', 'catatan_ka', 'rencana_aksi', 'posisi_surat',
+                ...$pengajuan->kolomTerkunci(),
             ]));
             if ($request->hasFile('file_surat')) {
                 if ($pengajuan->file_surat) {
@@ -164,14 +169,19 @@ class DisposisiController extends Controller
     public function table(Request $request)
     {
         // return response()->json(SuratMasuk::where('kategori_surat', 'Masuk')->where('status', '2')->orderBy('created_at', 'DESC')->filter($request->all())->paginateFilter());
-        $query = SuratMasuk::where('kategori_surat', 'Masuk')
+        $query = SuratMasuk::with('distribusi')->where('kategori_surat', 'Masuk')
             ->orderBy('created_at', 'DESC')
             ->filter($request->all());
     
             if (auth()->user()->jabatan_id == 3) {
                 $query->where('status', '2')->where('posisi_surat', 'Kepala');
             } elseif (auth()->user()->jabatan_id == 4) {
-                $query->where('status', '2')->where('posisi_surat', 'Waka');
+                // Surat yang sudah lewat Waka, termasuk yang masih menunggu Karumkit
+                $query->whereIn('status', ['1', '2'])->where(function ($q) {
+                    $q->whereNotNull('waka')->orWhere(function ($lama) {
+                        $lama->where('status', '2')->where('posisi_surat', 'Waka');
+                    });
+                });
                 // KASI TUUD
             } elseif (auth()->user()->jabatan_id == 16) {
                 $query->whereIn('status', ['0', '1', '2', '3', '99']);
@@ -181,8 +191,11 @@ class DisposisiController extends Controller
             } else {
                 $query->whereIn('status',  ['0', '1', '2', '99'])->where('user_id', Auth::user()->id);
             }
-            
-        return response()->json($query->paginateFilter());
+
+        $data = $query->paginateFilter();
+        SuratMasuk::sertakanDiteliti($data->getCollection());
+
+        return response()->json($data);
     }
 
     private function validationRules($pengajuan = null)

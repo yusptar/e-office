@@ -58,7 +58,52 @@ Route::group(['as' => 'admin.', 'namespace' => 'Admin', 'middleware' => ['auth:s
             Route::get('/table', 'PengajuanController@table')->name('table')->middleware('has_access:module.surat.pengajuan.index');
         });
 
+        // Surat dari template. Setiap jenis punya alamat, controller, dan tabel sendiri.
+        // Hak TTE atau persetujuan diperiksa di controller: hanya kepala unit surat tersebut.
+        foreach (['nota_dinas' => 'NotaDinasController', 'surat_keluar_instansi' => 'SuratKeluarInstansiController'] as $alamat => $pengelola) {
+            Route::group(['prefix' => $alamat, 'as' => str_replace('_', '-', $alamat) . '.', 'middleware' => 'has_access:module.surat.pengajuan.index'], function() use ($pengelola) {
+                Route::get('/', "{$pengelola}@index")->name('index');
+                Route::get('/table', "{$pengelola}@table")->name('table');
+                Route::get('/unit', "{$pengelola}@unit")->name('unit');
+                Route::post('/', "{$pengelola}@store")->name('store')->middleware('has_access:module.surat.pengajuan.create');
+                Route::get('/{nota}', "{$pengelola}@show")->name('show');
+                Route::get('/{nota}/ubah', "{$pengelola}@edit")->name('edit');
+                Route::put('/{nota}', "{$pengelola}@update")->name('update');
+                Route::delete('/{nota}', "{$pengelola}@destroy")->name('destroy');
+                Route::post('/{nota}/kembalikan', "{$pengelola}@kembalikan")->name('kembalikan');
+                Route::post('/{nota}/tte', "{$pengelola}@tandaTangan")->name('tte');
+            });
+        }
+
+        // Sprin dan surat lainnya yang diunggah sebagai file. Hak paraf diperiksa di controller.
+        Route::group(['prefix' => 'sprin_dan_surat_lainnya', 'as' => 'unggahan.', 'middleware' => 'has_access:module.surat.pengajuan.index'], function() {
+            Route::get('/', 'SuratUnggahanController@index')->name('index');
+            Route::get('/table', 'SuratUnggahanController@table')->name('table');
+            Route::get('/unit', 'SuratUnggahanController@unit')->name('unit');
+            Route::post('/', 'SuratUnggahanController@store')->name('store')->middleware('has_access:module.surat.pengajuan.create');
+            Route::get('/{nota}', 'SuratUnggahanController@show')->name('show');
+            Route::get('/{nota}/ubah', 'SuratUnggahanController@edit')->name('edit');
+            // Lewat POST karena membawa file (_method=put tidak bisa dipakai bersama multipart di semua server)
+            Route::post('/{nota}/ubah', 'SuratUnggahanController@update')->name('update');
+            Route::delete('/{nota}', 'SuratUnggahanController@destroy')->name('destroy');
+            Route::post('/{nota}/kembalikan', 'SuratUnggahanController@kembalikan')->name('kembalikan');
+            Route::post('/{nota}/paraf', 'SuratUnggahanController@paraf')->name('tte');
+        });
+
+        // Hak aksesnya diperiksa di controller
+        Route::get('/lembar_disposisi/{pengajuan:slug}', 'DistribusiController@lembar')->name('lembar-disposisi');
+        Route::get('/cetak_surat/{pengajuan:slug}', 'DistribusiController@surat')->name('cetak-surat');
+
+        // Surat yang didistribusikan TUUD ke unit akun ini
+        Route::group(['prefix' => 'surat_diterima', 'as' => 'diterima.', 'middleware' => 'has_access:module.surat.pengajuan.index'], function() {
+            Route::get('/', 'DistribusiController@diterima')->name('index');
+            Route::get('/table', 'DistribusiController@table')->name('table');
+            Route::post('/{distribusi}/baca', 'DistribusiController@baca')->name('baca');
+        });
+
         Route::group(['prefix' => 'surat_masuk', 'as' => 'masuk.'], function() {
+            Route::get('/{pengajuan:slug}/distribusi', 'DistribusiController@formulir')->name('distribusi')->middleware('has_access:module.surat.masuk.edit');
+            Route::put('/{pengajuan:slug}/distribusi', 'DistribusiController@simpan')->name('distribusi.simpan')->middleware('has_access:module.surat.masuk.edit');
             Route::get('/', 'SuratMasukController@index')->name('index')->middleware('has_access:module.surat.masuk.index');
             Route::get('/tambah', 'SuratMasukController@create')->name('create')->middleware('has_access:module.surat.masuk.create');
             Route::post('/store', 'SuratMasukController@store')->name('store')->middleware('has_access:module.surat.masuk.create');
@@ -126,5 +171,8 @@ Route::group(['as' => 'admin.', 'namespace' => 'Admin', 'middleware' => ['auth:s
     });
 });
 
+Route::get('/nota-dinas/verifikasi/{kode}', 'Admin\Surat\NotaDinasController@verifikasi')->name('nota-dinas.verifikasi')->middleware('throttle:60,1');
+Route::get('/surat-keluar-instansi/verifikasi/{kode}', 'Admin\Surat\SuratKeluarInstansiController@verifikasi')->name('surat-keluar-instansi.verifikasi')->middleware('throttle:60,1');
+Route::get('/paraf/verifikasi/{kode}', 'Admin\Surat\SuratMasukController@verifikasi')->name('paraf.verifikasi')->middleware('throttle:60,1');
 Route::get('/{pengajuan:slug}/sertifikasi', 'Admin\Surat\SuratMasukController@sertifikasi')->name('sertifikasi');
 

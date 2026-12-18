@@ -95,7 +95,7 @@
       const selectLabel = computed(() => {
         if (props.modelValue) {
           let obj = _.find(props.options, option => option.value == props.modelValue)
-          return obj[props.label]
+          return obj ? obj[props.label] : _.toString(props.modelValue)
         }
         return ''
       })

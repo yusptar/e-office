@@ -30,9 +30,18 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
-    // Password paraf pimpinan. Hanya dibaca di server, jangan dikirim ke halaman.
-    'paraf' => [
-        'password' => env('PARAF_PASS'),
+    // Nomor agenda surat masuk pertama yang diberikan aplikasi, ditulis tahun:nomor.
+    // Melanjutkan buku agenda (nomor 3090 sudah terpakai). Tahun berikutnya mulai dari 1.
+    'agenda' => [
+        'mulai' => env('AGENDA_MULAI', '2026:3091'),
+    ],
+
+    // Sertifikat elektronik BSrE. Selama BSRE_URL kosong, nota dinas memakai TTE internal.
+    'bsre' => [
+        'url' => env('BSRE_URL'),
+        'username' => env('BSRE_USERNAME'),
+        'password' => env('BSRE_PASSWORD'),
+        'timeout' => env('BSRE_TIMEOUT', 30),
     ],
 
 ];

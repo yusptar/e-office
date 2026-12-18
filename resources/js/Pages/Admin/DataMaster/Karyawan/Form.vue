@@ -114,6 +114,25 @@
         </div>
       </div>
 
+      <div class="pt-5 border-t border-gray-200">
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" class="w-5 h-5 text-blue-600 border-gray-400 rounded form-tick" v-model="form.is_kepala_unit" :disabled="form.processing">
+          <span>
+            <span class="field-label">Kepala unit, penanda tangan TTE nota dinas</span>
+            <span class="block mt-0.5 text-gray-600">Satu unit hanya punya satu kepala. Nama lengkap akun ini tercetak di surat.</span>
+          </span>
+        </label>
+        <span v-if="form.errors.is_kepala_unit" class="block mt-2 field-message">{{ form.errors.is_kepala_unit }}</span>
+
+        <div v-if="form.is_kepala_unit" class="grid gap-5 mt-5 md:grid-cols-3">
+          <div v-for="isian in isianKepala" :key="isian.nama">
+            <label :for="isian.nama" class="field-label">{{ isian.label }} <span class="text-red-500">*</span></label>
+            <input :id="isian.nama" type="text" maxlength="255" :class="{ 'field mt-1': true, 'field-error': form.errors[isian.nama] }" v-model="form[isian.nama]" :placeholder="isian.contoh" :disabled="form.processing">
+            <span v-if="form.errors[isian.nama]" class="block mt-1 field-message">{{ form.errors[isian.nama] }}</span>
+          </div>
+        </div>
+      </div>
+
       <div class="flex flex-row justify-end gap-3 pt-2">
         <Link class="btn-ui btn-ghost" :href="route('admin.data-master.karyawan.index')" :disabled="form.processing">
           Kembali
@@ -127,7 +146,7 @@
 </template>
 
 <script>
-  import { ref, onMounted, computed } from 'vue';
+  import { ref, onMounted, computed, watch } from 'vue';
   import { useForm, Link } from '@inertiajs/inertia-vue3';
   import SelectSearch from '@/Components/Select/SelectSearch.vue';
   import InputPassword from '@/Components/Input/Password.vue';
@@ -161,6 +180,10 @@
         type: Object,
         default: () => null
       },
+      daftarUnit: {
+        type: Array,
+        default: () => []
+      },
       jabatan: {
         type: Array,
         default: () => []
@@ -178,57 +201,7 @@
         }
       ]);
 
-      const ruanganOptions = ref([
-        { label: 'Karumkit', value: 'Karumkit' },
-        { label: 'Wakarumkit', value: 'Wakarumkit' },
-        { label: 'Komite Medik', value: 'Komite Medik' },
-        { label: 'Komite Keperawatan', value: 'Komite Keperawatan' },
-        { label: 'SPI', value: 'SPI' },
-        { label: 'Siyanmed', value: 'Siyanmed' },
-        { label: 'Sijangum', value: 'Sijangum' },
-        { label: 'Simak', value: 'Simak' },
-        { label: 'Sijangmed', value: 'Sijangmed' },
-        { label: 'UKPBJ', value: 'UKPBJ' },
-        { label: 'Siren', value: 'Siren' },
-        { label: 'Situud', value: 'Situud' },
-        { label: 'Urpam', value: 'Urpam' },
-        { label: 'Urpers', value: 'Urpers' },
-        { label: 'Urdal', value: 'Urdal' },
-        { label: 'Ajudan', value: 'Ajudan' },
-        { label: 'Pengemudi', value: 'Pengemudi' },
-        { label: 'Teknik', value: 'Teknik' },
-        { label: 'Juru Bayar', value: 'Juru Bayar' },
-        { label: 'Urinfokes', value: 'Urinfokes' },
-        { label: 'Unit Rikkes', value: 'Unit Rikkes' },
-        { label: 'Dik & Litbangkes', value: 'Dik & Litbangkes' },
-        { label: 'Paku', value: 'Paku' },
-        { label: 'ITSK', value: 'ITSK' },
-        { label: 'Kabid Umum dan Keuangan', value: 'Kabid Umum dan Keuangan' },
-        { label: 'Unit K3', value: 'Unit K3' },
-        { label: 'Humas & Pemasaran', value: 'Humas & Pemasaran' },
-        { label: 'PPK1', value: 'PPK1' },
-        { label: 'PPI', value: 'PPI' },
-        { label: 'Koperasi', value: 'Koperasi' },
-        { label: 'Unit SIMRS', value: 'Unit SIMRS' },
-        { label: 'Komite Mutu', value: 'Komite Mutu' },
-        { label: 'Instalwatlan', value: 'Instalwatlan' },
-        { label: 'Instalwatnap', value: 'Instalwatnap' },
-        { label: 'IGD', value: 'IGD' },
-        { label: 'Instalkabed', value: 'Instalkabed' },
-        { label: 'OK Sentral', value: 'OK Sentral' },
-        { label: 'OK Gyn', value: 'OK Gyn' },
-        { label: 'Endoscopy & Brochoscopy', value: 'Endoscopy & Brochoscopy' },
-        { label: 'CSSD', value: 'CSSD' },
-        { label: 'Cathlab', value: 'Cathlab' },
-        { label: 'Instalrehabmed', value: 'Instalrehabmed' },
-        { label: 'Radiologi', value: 'Radiologi' },
-        { label: 'Radioterapi', value: 'Radioterapi' },
-        { label: 'Laboratorium', value: 'Laboratorium' },
-        { label: 'Patologi Anatomi', value: 'Patologi Anatomi' },
-        { label: 'Instalfarmasi', value: 'Instalfarmasi' },
-        { label: 'Gudang Farmasi', value: 'Gudang Farmasi' },
-        { label: 'Instaljangwat', value: 'Instaljangwat' }
-      ]);
+      const ruanganOptions = computed(() => props.daftarUnit.map((unit) => ({ label: unit, value: unit })));
 
       const form = useForm({
         nama_lengkap: '',
@@ -244,7 +217,17 @@
         ruangan: '',
         jabatan_id: '',
         status: '',
+        is_kepala_unit: false,
+        nama_unit_kop: '',
+        jabatan_ttd: '',
+        pangkat_nrp: '',
       })
+
+      const isianKepala = [
+        { nama: 'nama_unit_kop', label: 'Nama unit di kop surat', contoh: 'Instalasi Rawat Jalan' },
+        { nama: 'jabatan_ttd', label: 'Jabatan', contoh: 'Kepala Instalasi Rawat Jalan' },
+        { nama: 'pangkat_nrp', label: 'Pangkat dan NRP/NIP', contoh: 'Letkol Ckm NRP ...' },
+      ]
 
       const image_path = ref('')
 
@@ -264,6 +247,17 @@
           form.alamat_lengkap = props.karyawan.alamat_lengkap
           form.jabatan_id = _.toString(props.karyawan.jabatan_id)
           form.status = props.karyawan.status ? '1' : '0'
+          form.is_kepala_unit = !!Number(props.karyawan.is_kepala_unit)
+          form.nama_unit_kop = props.karyawan.nama_unit_kop || ''
+          form.jabatan_ttd = props.karyawan.jabatan_ttd || ''
+          form.pangkat_nrp = props.karyawan.pangkat_nrp || ''
+        }
+      })
+
+      // Nama unit di kop mengikuti unit yang dipilih, selama belum diketik sendiri
+      watch(() => [form.ruangan, form.is_kepala_unit], ([ruangan, kepala], [ruanganLama]) => {
+        if (kepala && (!form.nama_unit_kop || form.nama_unit_kop === ruanganLama)) {
+          form.nama_unit_kop = ruangan
         }
       })
 
@@ -285,6 +279,7 @@
         form.transform((data) => ({
           ...data,
           ektp: form.ektp,
+          is_kepala_unit: form.is_kepala_unit ? 1 : 0,
           _method: props.httpMethod,
         })).post(props.actionUri)
       }
@@ -299,6 +294,7 @@
 
       return {
         statusOptions,
+        isianKepala,
         form,
         image_path,
         submit,

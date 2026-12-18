@@ -38,6 +38,8 @@
   /* Formulir */
   .field { @apply block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm leading-5 text-gray-900 placeholder-gray-500; }
   select.field { @apply pr-10; }
+  /* Kotak isian ikut memanjang sesuai teks (browser lama tetap bisa digeser) */
+  textarea.field { field-sizing: content; max-height: 24rem; }
   .field:focus { @apply outline-none border-blue-500 ring-2 ring-blue-200; }
   .field:disabled { @apply bg-gray-100 text-gray-600 cursor-not-allowed; }
   .field-error { @apply border-red-400; }
@@ -60,6 +62,30 @@
   .surface { @apply bg-white border border-gray-200 rounded-xl; }
   .page-heading { @apply text-2xl font-bold text-gray-900; letter-spacing: -0.015em; }
   .dialog-title { @apply w-full text-xl font-bold text-gray-900; letter-spacing: -0.01em; }
+
+  /* Pilihan jenis surat */
+  .jenis-surat { @apply flex flex-col overflow-hidden text-left bg-white border border-gray-200 rounded-xl transition-colors duration-150; }
+  .jenis-surat:hover { @apply border-blue-500; }
+  .jenis-surat:focus { @apply outline-none; }
+  .jenis-surat:focus-visible { @apply ring-2 ring-blue-400 ring-offset-2; }
+  .jenis-meja { @apply block h-52 px-6 pt-7 overflow-hidden bg-blue-700; }
+  .jenis-kertas { @apply block mx-auto shadow-xl; width: 250px; transition: transform .25s ease; }
+  .jenis-surat:hover .jenis-kertas { transform: translateY(-8px); }
+
+  /* Menulis nota dinas */
+  .nd-bagian { @apply text-lg font-bold text-gray-900; }
+  .nd-nomor { @apply inline-flex flex-none items-center justify-center w-8 h-8 mt-1 rounded-full bg-blue-600 text-white font-bold; }
+  .nd-tahap { @apply flex items-center w-1/2 gap-2 text-gray-600 sm:w-auto; }
+  .nd-tahap + .nd-tahap::before { content: ''; @apply hidden w-6 h-px mx-2 bg-gray-300 sm:block; }
+  .nd-angka { @apply inline-flex items-center justify-center w-6 h-6 rounded-full border border-gray-400 text-xs font-bold; }
+  .nd-tahap-kini { @apply font-bold text-gray-900; }
+  .nd-tahap-kini .nd-angka { @apply bg-yellow-300 border-yellow-300 text-yellow-900; }
+  .nd-meja { @apply p-4 rounded-xl bg-blue-700 md:p-6; }
+  @screen xl {
+    .nd-tata { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .nd-samping { @apply sticky top-5; }
+    .nd-gulir { max-height: calc(100vh - 130px); }
+  }
 
   /* Tabel */
   .data-table { @apply w-full table-auto border-collapse text-sm text-gray-800; font-variant-numeric: tabular-nums; }

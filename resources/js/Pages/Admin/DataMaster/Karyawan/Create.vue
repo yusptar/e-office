@@ -14,6 +14,7 @@
       http-method="post"
       :action-uri="route('admin.data-master.karyawan.store')"
       :jabatan="jabatan"
+      :daftar-unit="daftarUnit"
      />
 
   </admin-layout>
@@ -36,6 +37,10 @@
     props: {
       breadcrumbs: {
         type: Array
+      },
+      daftarUnit: {
+        type: Array,
+        default: () => []
       },
       jabatan: {
         type: Array,

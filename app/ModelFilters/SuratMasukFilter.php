@@ -34,9 +34,12 @@ class SuratMasukFilter extends ModelFilter
 
     public function search($value)
     {
-        $this->nomerSurat($value)
-            ->asalSurat($value, true)
-            ->kategoriSurat($value, true);
+        // Dikelompokkan supaya pencarian tidak menampilkan surat di luar hak akses
+        $this->where(function ($q) use ($value) {
+            foreach (['no_surat', 'perihal_surat', 'ruangan_val', 'asal_surat'] as $kolom) {
+                $q->orWhere($kolom, 'LIKE', '%'.$value.'%');
+            }
+        });
     }
 
     public function nomerSurat($value, $orWhere = false)
