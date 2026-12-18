@@ -4,6 +4,7 @@
     </IfModule>
 
     RewriteEngine On
+    RewriteBase /e-office/
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
@@ -13,7 +14,7 @@
     RewriteCond %{HTTP:x-xsrf-token} .
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
-    # Blokir akses ke file tersembunyi (.env, .git, dll), kecuali .well-known
+    # Blokir file tersembunyi (.env, .git, dll), kecuali .well-known
     RewriteRule (^|/)\.(?!well-known) - [F,L]
 
     # Redirect Trailing Slashes If Not A Folder...
@@ -25,27 +26,4 @@
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
-</IfModule>
-
-# Header keamanan dasar (butuh mod_headers)
-<IfModule mod_headers.c>
-    Header always set X-Content-Type-Options "nosniff"
-    Header always set X-Frame-Options "SAMEORIGIN"
-    Header always set Referrer-Policy "strict-origin-when-cross-origin"
-</IfModule>
-
-# Cache file statis hasil build (butuh mod_expires)
-<IfModule mod_expires.c>
-    ExpiresActive On
-    ExpiresByType text/css "access plus 7 days"
-    ExpiresByType application/javascript "access plus 7 days"
-    ExpiresByType image/png "access plus 30 days"
-    ExpiresByType image/jpeg "access plus 30 days"
-    ExpiresByType image/svg+xml "access plus 30 days"
-    ExpiresByType font/woff2 "access plus 30 days"
-</IfModule>
-
-# Kompresi (butuh mod_deflate)
-<IfModule mod_deflate.c>
-    AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript application/json image/svg+xml
 </IfModule>
